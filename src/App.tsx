@@ -397,7 +397,7 @@ function SimulationLoop({
         const gate = activeTrack.gates[race.gateIndex];
         if (Math.hypot(next.position[0] - gate[0], next.position[2] - gate[1]) < 6.0) {
           if (race.gateIndex + 1 >= activeTrack.gates.length) {
-            const prize = race.prize;
+            const prize = Math.round(race.prize * 1.15);
             const finalTime = Number(race.elapsedSec.toFixed(1));
             setRecords((rec) => ({
               ...rec,
@@ -420,7 +420,7 @@ function SimulationLoop({
         onCompleteCheckpoint();
         onGameplayEvent?.('delivery', 1);
         const fastBonus = Math.abs(next.speed * 3.6) >= 90 ? checkpoint.speedBonus : 0;
-        const totalPay = checkpoint.reward + fastBonus;
+        const totalPay = Math.round((checkpoint.reward + fastBonus) * 1.15);
         engineAudio.playComboChime(3);
         onCashGain(fastBonus > 0 ? 'EXPRESS BONUS' : 'JOB COMPLETE', totalPay, 'good');
         return { ...next, cash: next.cash + totalPay + extraCash };
@@ -1110,6 +1110,7 @@ export default function App() {
     </div>
   );
 }
+
 
 
 

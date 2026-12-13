@@ -303,7 +303,7 @@ export function stepVehiclePhysics(
       nx += ((nx - t.x) / (dist || 1)) * 0.6;
       nz += ((nz - t.z) / (dist || 1)) * 0.6;
       wantedLevel = Math.min(5, wantedLevel + 1);
-      heatTimer = 18;
+      heatTimer = 13.5;
       driftScore = 0;
     } else if (dist >= 2.6 && dist < 4.8 && Math.abs(speed) > 19 && !isAirborne) {
       const nearMissGain = Math.round(45 * clampedDt * 12);
@@ -324,7 +324,7 @@ export function stepVehiclePhysics(
   // Center speed trap triggers wanted heat at high speed
   if (Math.hypot(nx, nz) < 8 && Math.abs(speed) > 23.6 && !isAirborne) {
     wantedLevel = Math.min(5, Math.max(wantedLevel, 1));
-    heatTimer = 18;
+    heatTimer = 13.5;
   }
 
   // Check pursuing police fleet
@@ -344,11 +344,11 @@ export function stepVehiclePhysics(
       comboCount = 0;
       comboPoints = 0;
       comboTimer = 0;
-    } else if (closestCopDist > 52) {
+    } else if (closestCopDist > 46) {
       heatTimer = Math.max(0, heatTimer - clampedDt);
       if (heatTimer === 0) wantedLevel = 0;
     } else {
-      heatTimer = 16;
+      heatTimer = 12;
     }
   }
 
@@ -420,5 +420,6 @@ export function stepVehiclePhysics(
     heatTimer,
   };
 }
+
 
 
