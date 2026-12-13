@@ -124,7 +124,7 @@ function createCorridorBannerTexture(title: string, subtitle: string, accentHex:
   return tex;
 }
 
-export function CityWorld({ buildings, checkpoint, isNight, crates, race, activeTrack }: Props) {
+export function CityWorld({ buildings, checkpoint, isNight, crates, race, activeTrack, weather }: Props) {
   const roadSegments = useMemo(() => buildRoadSegments(), []);
   const { map, bumpMap } = useMemo(() => createAsphaltTextures(), []);
   const waiyakiBanner = useMemo(
@@ -165,7 +165,7 @@ export function CityWorld({ buildings, checkpoint, isNight, crates, race, active
           bumpMap={bumpMap}
           bumpScale={0.08}
           color={isNight ? '#161b26' : '#334155'}
-          roughness={isNight ? 0.52 : 0.78}
+          roughness={weather === 'Rain' || weather === 'Thunderstorms' ? 0.16 : isNight ? 0.52 : 0.78}
           metalness={isNight ? 0.28 : 0.1}
         />
       </mesh>
@@ -180,7 +180,7 @@ export function CityWorld({ buildings, checkpoint, isNight, crates, race, active
               bumpMap={bumpMap}
               bumpScale={0.05}
               color={seg.elevated ? '#1e293b' : '#27272a'}
-              roughness={isNight ? 0.44 : 0.72}
+              roughness={weather === 'Rain' || weather === 'Thunderstorms' ? 0.14 : isNight ? 0.44 : 0.72}
               metalness={seg.elevated ? 0.35 : 0.15}
             />
           </mesh>
@@ -357,3 +357,4 @@ export function CityWorld({ buildings, checkpoint, isNight, crates, race, active
     </group>
   );
 }
+

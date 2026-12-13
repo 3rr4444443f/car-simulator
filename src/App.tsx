@@ -406,7 +406,8 @@ function SimulationLoop({
         traffic,
         updatedFleet,
         cratesRef.current,
-        clampedDt
+        clampedDt,
+        weather === 'Rain' || weather === 'Thunderstorms'
       );
       engineAudio.update(
         next.rpm,
@@ -1197,6 +1198,7 @@ export default function App() {
     </div>
   );
 }
+
 
 
 

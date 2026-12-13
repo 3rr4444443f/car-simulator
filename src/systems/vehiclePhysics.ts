@@ -72,6 +72,21 @@ export const RACE_TRACKS: RaceTrackDef[] = [
     ],
   },
   {
+    id: 'expressway_sprint',
+    name: 'Nairobi Expressway Sprint',
+    difficulty: 'Technical',
+    prize: 1100,
+    start: { x: -12, z: -135 },
+    gates: [
+      [-6, -45],
+      [0, 0],
+      [8, 55],
+      [14, 145],
+      [54, 48],
+      [-52, -52],
+    ],
+  },
+  {
     id: 'harbor_hairpins',
     name: 'Harbor Drift Hairpins',
     difficulty: 'Technical',
@@ -138,7 +153,7 @@ export function stepVehiclePhysics(
 
   const maxSpeed = spec.maxSpeed + (state.upgrades.engine - 1) * 6.2;
   const accel = spec.accel + (state.upgrades.engine - 1) * 4.0;
-  const turnSpeed = spec.turnSpeed + (state.upgrades.tires - 1) * 0.25;
+  const turnSpeed = (spec.turnSpeed + (state.upgrades.tires - 1) * 0.25) * (isWet ? 1.08 : 1.0);
   const nitroBoost = 1.48 + (state.upgrades.turbo - 1) * 0.18;
 
   let {
@@ -420,6 +435,7 @@ export function stepVehiclePhysics(
     heatTimer,
   };
 }
+
 
 
 
