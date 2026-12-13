@@ -11,6 +11,7 @@ interface Props {
   crates: CashCrate[];
   race: RaceState;
   activeTrack?: RaceTrackDef;
+  weather?: string;
 }
 
 interface RoadSeg {

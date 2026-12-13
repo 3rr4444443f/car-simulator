@@ -146,8 +146,8 @@ export function stepVehiclePhysics(
   traffic: TrafficCar[],
   policeFleet: PoliceCar[],
   crates: CashCrate[],
-  dt: number
-): CarState {
+  dt: number,
+  isWet = false
   const clampedDt = Math.min(dt, 0.05);
   const spec = CAR_CATALOG.find((c) => c.id === state.selectedCarId) ?? CAR_CATALOG[0];
 
