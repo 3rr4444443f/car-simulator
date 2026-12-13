@@ -90,3 +90,33 @@ export function isRivalUnlocked(
   const prevRival = RIVAL_DRIVERS[index - 1];
   return (rivalRecords[prevRival.id]?.wins ?? 0) > 0;
 }
+
+export function computeRivalTargetSpeed(
+  rival: RivalDriver,
+  baseSpeed: number,
+  playerSpeed: number,
+  distanceToPlayer: number,
+  isBoosting = false
+): number {
+  const clampedGap = Math.max(-60, Math.min(60, distanceToPlayer));
+  let bandAdjust = 0;
+
+  if (clampedGap > 18) {
+    bandAdjust = Math.min(10, (clampedGap - 18) * 0.22);
+  } else if (clampedGap < -16) {
+    bandAdjust = -Math.min(7, (Math.abs(clampedGap) - 16) * 0.16);
+  }
+
+  let personalityBonus = 0;
+  if (rival.personality === 'Relentless Finisher' && clampedGap > 6) {
+    personalityBonus = 3.5;
+  } else if (rival.personality === 'Sideways Aggressor' && isBoosting) {
+    personalityBonus = 2.0;
+  } else if (rival.personality === 'Late Braker' && playerSpeed > baseSpeed) {
+    personalityBonus = 1.5;
+  }
+
+  const floorSpeed = Math.max(12, playerSpeed * 0.65);
+  const rawTarget = (baseSpeed * rival.rivalSpeedMultiplier) + bandAdjust + personalityBonus;
+  return Math.max(floorSpeed, rawTarget);
+}
