@@ -54,6 +54,35 @@ function createAsphaltTextures() {
   return { map, bumpMap };
 }
 
+function createCorridorBannerTexture(title: string, subtitle: string, accentHex: string) {
+  const canvas = document.createElement('canvas');
+  canvas.width = 512;
+  canvas.height = 128;
+  const ctx = canvas.getContext('2d');
+
+  if (ctx) {
+    ctx.fillStyle = '#090d16';
+    ctx.fillRect(0, 0, 512, 128);
+
+    ctx.fillStyle = accentHex;
+    ctx.fillRect(0, 0, 512, 10);
+    ctx.fillRect(0, 118, 512, 10);
+
+    ctx.fillStyle = '#ffffff';
+    ctx.font = 'bold 34px sans-serif';
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.fillText(title, 256, 48);
+
+    ctx.fillStyle = accentHex;
+    ctx.font = 'bold 20px sans-serif';
+    ctx.fillText(subtitle, 256, 88);
+  }
+
+  const tex = new THREE.CanvasTexture(canvas);
+  tex.needsUpdate = true;
+  return tex;
+}
 function createFacadeTexture() {
   const canvas = document.createElement('canvas');
   canvas.width = 256;
@@ -115,12 +144,18 @@ export function CityWorld({ buildings, checkpoint, isNight, crates, race, active
 
   const { map: asphaltMap, bumpMap: asphaltBump } = useMemo(() => createAsphaltTextures(), []);
   const facadeTex = useMemo(() => createFacadeTexture(), []);
+  const westlandsSignTex = useMemo(() => createCorridorBannerTexture('WAIYAKI WAY', 'WESTLANDS • TUNING', '#22c55e'), []);
+  const mombasaSignTex = useMemo(() => createCorridorBannerTexture('MOMBASA RD', 'INDUSTRIAL • REFUEL', '#ef4444'), []);
+  const uhuruSignTex = useMemo(() => createCorridorBannerTexture('UHURU HWY', 'NAIROBI CBD • SPEEDWAY', '#eab308'), []);
 
   useEffect(() => {
     return () => {
       asphaltMap.dispose();
       asphaltBump.dispose();
       facadeTex.dispose();
+      westlandsSignTex.dispose();
+      mombasaSignTex.dispose();
+      uhuruSignTex.dispose();
     };
   }, [asphaltMap, asphaltBump, facadeTex]);
 
@@ -269,6 +304,43 @@ export function CityWorld({ buildings, checkpoint, isNight, crates, race, active
         </group>
       ))}
 
+            {/* Nairobi Corridor Gantries & Matatu-Inspired Street Accents */}
+      <group position={[0, 0, -14]}>
+        <mesh position={[-7.2, 3.2, 0]} castShadow>
+          <boxGeometry args={[0.35, 6.4, 0.35]} />
+          <meshStandardMaterial color="#18181b" metalness={0.7} roughness={0.3} />
+        </mesh>
+        <mesh position={[7.2, 3.2, 0]} castShadow>
+          <boxGeometry args={[0.35, 6.4, 0.35]} />
+          <meshStandardMaterial color="#18181b" metalness={0.7} roughness={0.3} />
+        </mesh>
+        <mesh position={[0, 6.3, 0]}>
+          <boxGeometry args={[14.8, 1.5, 0.45]} />
+          <meshStandardMaterial map={uhuruSignTex} emissiveMap={uhuruSignTex} emissive="#ffffff" emissiveIntensity={isNight ? 0.85 : 0.25} roughness={0.4} />
+        </mesh>
+        <mesh position={[0, 5.45, 0.24]}>
+          <boxGeometry args={[14.4, 0.14, 0.04]} />
+          <meshStandardMaterial color="#16a34a" emissive="#16a34a" emissiveIntensity={1.4} />
+        </mesh>
+        <mesh position={[0, 5.3, 0.24]}>
+          <boxGeometry args={[14.4, 0.14, 0.04]} />
+          <meshStandardMaterial color="#dc2626" emissive="#dc2626" emissiveIntensity={1.4} />
+        </mesh>
+      </group>
+
+      <group position={[-28, 0, -22]}>
+        <mesh position={[0, 4.4, 0]}>
+          <boxGeometry args={[7.2, 1.2, 0.3]} />
+          <meshStandardMaterial map={westlandsSignTex} emissiveMap={westlandsSignTex} emissive="#ffffff" emissiveIntensity={isNight ? 0.85 : 0.25} roughness={0.4} />
+        </mesh>
+      </group>
+
+      <group position={[28, 0, -22]}>
+        <mesh position={[0, 4.4, 0]}>
+          <boxGeometry args={[7.2, 1.2, 0.3]} />
+          <meshStandardMaterial map={mombasaSignTex} emissiveMap={mombasaSignTex} emissive="#ffffff" emissiveIntensity={isNight ? 0.85 : 0.25} roughness={0.4} />
+        </mesh>
+      </group>
       {/* Speed Trap Ring at (0,0) */}
       <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, 0.03, 0]}>
         <ringGeometry args={[7.2, 7.6, 32]} />
@@ -423,6 +495,7 @@ export function CityWorld({ buildings, checkpoint, isNight, crates, race, active
     </group>
   );
 }
+
 
 
 
