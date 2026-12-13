@@ -496,6 +496,7 @@ export default function App() {
   const [cashPopup, setCashPopup] = useState<CashPopup | null>(null);
   const popupIdRef = useRef(0);
 
+  const [selectedTrackId, setSelectedTrackId] = useState<string>(RACE_TRACKS[0].id);
   const activeTrack = RACE_TRACKS.find((t) => t.id === selectedTrackId) ?? RACE_TRACKS[0];
   const nearRaceStart =
     !race.active &&
@@ -758,7 +759,6 @@ export default function App() {
   );
   const [activeMissionId, setActiveMissionId] = useState<string | null>(null);
   const [activeRivalId, setActiveRivalId] = useState<string | null>(null);
-  const [selectedTrackId, setSelectedTrackId] = useState<string>(RACE_TRACKS[0].id);
   const [trackBestTimes, setTrackBestTimes] = useState<Record<string, number>>(() => {
     try {
       const raw = localStorage.getItem('car_simulator_track_records_v1');
@@ -1115,6 +1115,7 @@ export default function App() {
     </div>
   );
 }
+
 
 
 
