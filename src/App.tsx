@@ -34,6 +34,7 @@ import type { CashPopup } from './components/HUD';
 import { GarageModal } from './components/GarageModal';
 import { CareerHubModal } from './components/CareerHubModal';
 import { CAREER_RANKS, applyCareerGain } from './systems/careerProgression';
+import type { RivalDriver } from './types/game';
 import { RIVAL_DRIVERS, computeRivalTargetSpeed } from './systems/rivalSystem';
 import { loadCareerBundle, saveCareerBundle } from './systems/careerPersistence';
 import {
@@ -209,6 +210,7 @@ function SimulationLoop({
   onCashGain,
   onGameplayEvent,
   activeTrack = RACE_TRACKS[0],
+  activeRival = null,
 }: {
   car: CarState;
   setCar: React.Dispatch<React.SetStateAction<CarState>>;
@@ -227,6 +229,7 @@ function SimulationLoop({
   onCashGain: (label: string, amount: number, tone?: 'good' | 'bad') => void;
   onGameplayEvent?: (kind: 'delivery' | 'race_win' | 'race_loss' | 'combo' | 'impact', value?: number, raceTimeSec?: number) => void;
   activeTrack?: RaceTrackDef;
+  activeRival?: RivalDriver | null;
 }) {
   const [traffic, setTraffic] = useState<TrafficCar[]>(INITIAL_TRAFFIC);
   const [skidMarks, setSkidMarks] = useState<SkidMark[]>([]);
@@ -296,15 +299,15 @@ function SimulationLoop({
       const targetRot = Math.atan2(-dx, -dz);
       const currentRival = activeRival ?? RIVAL_DRIVERS[0];
       const distanceToPlayer = Math.hypot(
-        race.rivalX - carRef.current.x,
-        race.rivalZ - carRef.current.z
+        race.rivalX - car.position[0],
+        race.rivalZ - car.position[2]
       );
       const rivalSpeed = computeRivalTargetSpeed(
         currentRival,
         50,
-        Math.abs(carRef.current.speed),
+        Math.abs(car.speed),
         distanceToPlayer,
-        Boolean(carRef.current.boosting)
+        Boolean(car.boosting)
       );
       const nx = race.rivalX - Math.sin(targetRot) * rivalSpeed * clampedDt;
       const nz = race.rivalZ - Math.cos(targetRot) * rivalSpeed * clampedDt;
@@ -1015,6 +1018,7 @@ export default function App() {
           onCashGain={triggerCashPopup}
           onGameplayEvent={recordGameplayEvent}
           activeTrack={activeTrack}
+          activeRival={activeRival}
         />
       </Canvas>
 
@@ -1100,6 +1104,7 @@ export default function App() {
     </div>
   );
 }
+
 
 
 
