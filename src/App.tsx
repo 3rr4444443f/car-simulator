@@ -1,7 +1,11 @@
 ﻿import * as THREE from 'three';
+import { EffectComposer } from 'three/examples/jsm/postprocessing/EffectComposer.js';
+import { RenderPass } from 'three/examples/jsm/postprocessing/RenderPass.js';
+import { UnrealBloomPass } from 'three/examples/jsm/postprocessing/UnrealBloomPass.js';
+import { OutputPass } from 'three/examples/jsm/postprocessing/OutputPass.js';
 import { soundEngine } from './systems/soundEngine';
 import { useState, useEffect, useRef, useMemo } from 'react';
-import { Canvas, useFrame } from '@react-three/fiber';
+import { Canvas, useFrame, useThree } from '@react-three/fiber';
 import type {
   BuildingBox,
   CameraMode,
@@ -192,6 +196,58 @@ const SKY_PRESETS: Record<
   sunset: { bg: '#28101c', fogNear: 48, fogFar: 170, ambient: 0.62, sun: 2.25, sunColor: '#fb923c' },
   day: { bg: '#38bdf8', fogNear: 68, fogFar: 220, ambient: 0.88, sun: 2.45, sunColor: '#fffbeb' },
 };
+
+function BloomComposer({ isNight, weather }: { isNight: boolean; weather: WeatherType }) {
+  const { gl, scene, camera, size } = useThree();
+  const composerRef = useRef<EffectComposer | null>(null);
+  const bloomRef = useRef<UnrealBloomPass | null>(null);
+
+  useEffect(() => {
+    const composer = new EffectComposer(gl);
+    const renderPass = new RenderPass(scene, camera);
+    const bloomPass = new UnrealBloomPass(
+      new THREE.Vector2(Math.max(1, size.width), Math.max(1, size.height)),
+      isNight ? 0.55 : 0.28,
+      0.55,
+      0.78
+    );
+    const outputPass = new OutputPass();
+
+    composer.addPass(renderPass);
+    composer.addPass(bloomPass);
+    composer.addPass(outputPass);
+    composer.setSize(Math.max(1, size.width), Math.max(1, size.height));
+
+    composerRef.current = composer;
+    bloomRef.current = bloomPass;
+
+    return () => {
+      composer.dispose();
+      composerRef.current = null;
+      bloomRef.current = null;
+    };
+  }, [gl, scene, camera]);
+
+  useEffect(() => {
+    const w = Math.max(1, size.width);
+    const h = Math.max(1, size.height);
+    composerRef.current?.setSize(w, h);
+    bloomRef.current?.setSize(w, h);
+  }, [size.width, size.height]);
+
+  useEffect(() => {
+    if (!bloomRef.current) return;
+    const isWet = weather === 'Rain' || weather === 'Thunderstorms';
+    bloomRef.current.strength = isNight ? (isWet ? 0.72 : 0.55) : isWet ? 0.38 : 0.24;
+    bloomRef.current.threshold = isNight ? 0.74 : 0.85;
+  }, [isNight, weather]);
+
+  useFrame((_, dt) => {
+    composerRef.current?.render(Math.min(dt, 0.05));
+  }, 1);
+
+  return null;
+}
 
 function SimulationLoop({
   car,
@@ -477,6 +533,7 @@ function SimulationLoop({
         race={race}
       />
       <CarModel car={car} />
+      <BloomComposer isNight={timeOfDay === 'night'} weather={weather} />
     </>
   );
 }
@@ -1115,6 +1172,7 @@ export default function App() {
     </div>
   );
 }
+
 
 
 
