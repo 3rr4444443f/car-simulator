@@ -307,7 +307,7 @@ function SimulationLoop({
         50,
         Math.abs(car.speed),
         distanceToPlayer,
-        Boolean(car.boosting)
+        Boolean(car.isBoosting)
       );
       const nx = race.rivalX - Math.sin(targetRot) * rivalSpeed * clampedDt;
       const nz = race.rivalZ - Math.cos(targetRot) * rivalSpeed * clampedDt;
@@ -1018,7 +1018,7 @@ export default function App() {
           onCashGain={triggerCashPopup}
           onGameplayEvent={recordGameplayEvent}
           activeTrack={activeTrack}
-          activeRival={activeRival}
+          activeRival={RIVAL_DRIVERS.find((r) => r.id === activeRivalId) ?? null}
         />
       </Canvas>
 
@@ -1104,6 +1104,7 @@ export default function App() {
     </div>
   );
 }
+
 
 
 
