@@ -728,6 +728,7 @@ export default function App() {
         handleStartRace();
         return;
       }
+      if (k === 'r') { setCar((c) => ({ ...c, position: [activeTrack.start.x, 0, activeTrack.start.z], speed: 0, vy: 0, isAirborne: false, pitch: 0, roll: 0, driftScore: 0 })); triggerCashPopup('CAR RESET', 0, 'good'); return; }
       if (k === 'w' || e.key === 'ArrowUp') controlsRef.current.forward = true;
       if (k === 's' || e.key === 'ArrowDown') controlsRef.current.backward = true;
       if (k === 'a' || e.key === 'ArrowLeft') controlsRef.current.left = true;
