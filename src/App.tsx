@@ -426,13 +426,19 @@ function SimulationLoop({
         return { ...next, cash: next.cash + totalPay + extraCash };
       }
 
-      const delta = next.cash - prev.cash;
-      if (delta > 0) {
-        engineAudio.playComboChime(prev.comboCount || 1);
-        onCashGain(`x${Math.max(1, prev.comboCount)} COMBO BANKED`, delta, 'good');
+      const comboChain = Math.max(1, prev.comboCount || 1);
+      const comboMultiplierBonus = 1 + Math.min(8, comboChain - 1) * 0.15;
+      const baseDelta = next.cash - prev.cash;
+      const scaledDelta = baseDelta > 0 ? Math.round(baseDelta * comboMultiplierBonus) : 0;
+      const comboBonusCash = Math.max(0, scaledDelta - Math.max(0, baseDelta));
+
+      if (baseDelta > 0) {
+        engineAudio.playComboChime(comboChain);
+        onCashGain(`x${comboChain} COMBO BANKED`, scaledDelta, 'good');
+        onGameplayEvent?.('combo', comboChain);
       }
 
-      const updatedCash = next.cash + extraCash;
+      const updatedCash = next.cash + extraCash + comboBonusCash;
       if (updatedCash > 0) {
         setRecords((rec) =>
           updatedCash > rec.peakCash ? { ...rec, peakCash: updatedCash } : rec
@@ -892,7 +898,7 @@ export default function App() {
         : kind === 'delivery'
         ? 110
         : kind === 'combo'
-        ? Math.min(180, 35 * Math.max(1, Math.round(value)))
+        ? Math.min(240, 45 * Math.max(1, Math.round(value)))
         : 25;
 
     const repGain =
@@ -903,7 +909,7 @@ export default function App() {
         : kind === 'delivery'
         ? 35
         : kind === 'combo'
-        ? Math.min(60, 12 * Math.max(1, Math.round(value)))
+        ? Math.min(80, 15 * Math.max(1, Math.round(value)))
         : 5;
 
     setCareer((prev) => {
@@ -934,7 +940,7 @@ export default function App() {
           (def.objective.metric === 'drift_score' && kind === 'combo');
 
         if (matchesMetric) {
-          const increment = def.objective.metric === 'drift_score' ? Math.max(150, Math.round(value * 250)) : 1;
+          const increment = def.objective.metric === 'drift_score' ? Math.max(200, Math.round(value * 300)) : 1;
           setMissions((prev) => {
             const cur = prev[def.id];
             if (!cur || cur.status !== 'Active') return prev;
@@ -1104,6 +1110,7 @@ export default function App() {
     </div>
   );
 }
+
 
 
 
