@@ -148,7 +148,7 @@ export function stepVehiclePhysics(
   crates: CashCrate[],
   dt: number,
   isWet = false
-  const clampedDt = Math.min(dt, 0.05);
+): CarState {
   const spec = CAR_CATALOG.find((c) => c.id === state.selectedCarId) ?? CAR_CATALOG[0];
 
   const maxSpeed = spec.maxSpeed + (state.upgrades.engine - 1) * 6.2;
