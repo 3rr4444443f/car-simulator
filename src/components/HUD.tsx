@@ -292,7 +292,7 @@ export function HUD({
               </div>
               <div className="mt-1 flex items-baseline justify-between">
                 <span className="text-lg font-black text-white tabular-nums">
-                  ${(car.comboPoints + Math.floor(car.driftScore / 8)) * Math.max(1, car.comboCount)}
+                  ${(car.comboPoints + Math.floor(car.driftScore / 7)) * Math.max(1, car.comboCount)}
                 </span>
                 <span className="text-[10px] text-zinc-400 uppercase font-bold">
                   Don&apos;t Crash!
@@ -301,7 +301,7 @@ export function HUD({
               <div className="mt-1.5 h-1.5 w-full bg-zinc-800 rounded-full overflow-hidden">
                 <div
                   className="h-full bg-gradient-to-r from-fuchsia-500 via-pink-500 to-amber-400 transition-all duration-75"
-                  style={{ width: `${Math.min(100, (car.comboTimer / 4.2) * 100)}%` }}
+                  style={{ width: `${Math.min(100, (car.comboTimer / 4.6) * 100)}%` }}
                 />
               </div>
             </div>
@@ -474,6 +474,7 @@ export function HUD({
     </div>
   );
 }
+
 
 
 
