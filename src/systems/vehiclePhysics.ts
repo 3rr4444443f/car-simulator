@@ -101,7 +101,7 @@ const REVERSE_MAX = -18;
 const BRAKE = 42;
 const DRAG = 0.985;
 const GRAVITY = 26;
-const COMBO_WINDOW = 4.2;
+const COMBO_WINDOW = 4.6;
 
 export function generateCityBuildings(): BuildingBox[] {
   const list: BuildingBox[] = [];
@@ -174,7 +174,7 @@ export function stepVehiclePhysics(
     speed += accel * boost * clampedDt;
     accelInput = 1;
     if (!isAirborne) {
-      fuel = Math.max(0, fuel - clampedDt * (isBoosting ? 0.45 : 0.13));
+      fuel = Math.max(0, fuel - clampedDt * (isBoosting ? 0.38 : 0.10));
     }
   } else if (controls.backward) {
     if (speed > 1) {
@@ -361,10 +361,10 @@ export function stepVehiclePhysics(
   const isDrifting = !isAirborne && controls.handbrake && absSpeed > 12 && Math.abs(steeringAngle) > 0.15;
 
   if (isDrifting) {
-    driftScore += Math.round(absSpeed * clampedDt * 18);
+    driftScore += Math.round(absSpeed * clampedDt * 22);
     comboTimer = COMBO_WINDOW;
-  } else if (state.isDrifting && driftScore >= 40) {
-    const driftCash = Math.floor(driftScore / 8);
+  } else if (state.isDrifting && driftScore >= 30) {
+    const driftCash = Math.floor(driftScore / 7);
     comboCount = Math.min(10, comboCount + 1);
     comboPoints += driftCash;
     comboTimer = COMBO_WINDOW;
@@ -420,4 +420,5 @@ export function stepVehiclePhysics(
     heatTimer,
   };
 }
+
 
