@@ -294,7 +294,7 @@ function SimulationLoop({
   const [skidMarks, setSkidMarks] = useState<SkidMark[]>([]);
   const cratesRef = useRef<CashCrate[]>(INITIAL_CRATES.map((c) => ({ ...c })));
   const smashedRoadblocksRef = useRef<Set<number>>(new Set());
-  const nearMissCooldownRef = useRef>(new Map());
+  const nearMissCooldownRef = useRef(new Map());
   const sky = SKY_PRESETS[timeOfDay];
 
   useFrame((_, dt) => {
@@ -424,11 +424,11 @@ function SimulationLoop({
       if (Math.abs(next.speed) > 15) {
         const nowSec = performance.now() / 1000;
         for (const t of traffic) {
-          const lastHit = nearMissCooldownRef.current.get(t.id) ?? 0;
+  const nearMissCooldownRef = useRef(new Map());
           if (nowSec - lastHit < 1.4) continue;
           const dist = Math.hypot(next.position[0] - t.x, next.position[2] - t.z);
           if (dist >= 2.35 && dist <= 4.6) {
-            nearMissCooldownRef.current.set(t.id, nowSec);
+  const nearMissCooldownRef = useRef(new Map());
             extraCash += 35;
             updatedCar = {
               ...updatedCar,
