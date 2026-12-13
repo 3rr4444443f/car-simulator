@@ -212,6 +212,7 @@ function SimulationLoop({
   onGameplayEvent,
   activeTrack = RACE_TRACKS[0],
   activeRival = null,
+  weather = 'Clear',
 }: {
   car: CarState;
   setCar: React.Dispatch<React.SetStateAction<CarState>>;
@@ -219,6 +220,7 @@ function SimulationLoop({
   controlsRef: React.MutableRefObject<ControlsState>;
   cameraMode: CameraMode;
   timeOfDay: TimeOfDay;
+  weather?: WeatherType;
   buildings: BuildingBox[];
   checkpoint: MissionCheckpoint;
   policeFleet: PoliceCar[];
@@ -1010,6 +1012,7 @@ export default function App() {
       <Canvas shadows dpr={[1, 2]} gl={{ antialias: true, toneMapping: THREE.ACESFilmicToneMapping, toneMappingExposure: 1.08 }}>
         <SimulationLoop
           car={car}
+          weather={weather}
           setCar={setCar}
           setRecords={setRecords}
           controlsRef={controlsRef}
@@ -1112,6 +1115,7 @@ export default function App() {
     </div>
   );
 }
+
 
 
 
