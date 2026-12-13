@@ -9,13 +9,13 @@
 } from '../types/game';
 
 export const CAR_CATALOG = [
-  { id: 'starter', name: 'Civic Street', price: 0, maxSpeed: 46, accel: 21, turnSpeed: 2.2, bodyStyle: 'sedan' as const },
-  { id: 'muscle', name: 'V8 Muscle GT', price: 800, maxSpeed: 56, accel: 28, turnSpeed: 2.05, bodyStyle: 'muscle' as const },
-  { id: 'drift', name: 'Apex Drift RS', price: 1600, maxSpeed: 62, accel: 31, turnSpeed: 2.65, bodyStyle: 'coupe' as const },
-  { id: 'rally', name: 'Spectre AWD', price: 2200, maxSpeed: 66, accel: 35, turnSpeed: 2.75, bodyStyle: 'coupe' as const },
-  { id: 'hyper', name: 'Valkyrie Hyper', price: 3000, maxSpeed: 74, accel: 39, turnSpeed: 2.5, bodyStyle: 'hyper' as const },
-  { id: 'interceptor', name: 'Titan Interceptor', price: 4200, maxSpeed: 78, accel: 41, turnSpeed: 2.45, bodyStyle: 'muscle' as const },
-  { id: 'phantom', name: 'Apex Phantom X', price: 6500, maxSpeed: 84, accel: 45, turnSpeed: 2.7, bodyStyle: 'hyper' as const },
+  { id: 'starter', name: 'Nganya-01 Volt', price: 0, maxSpeed: 46, accel: 21, turnSpeed: 2.2, bodyStyle: 'sedan' as const },
+  { id: 'muscle', name: 'Simba V8-Pulse', price: 800, maxSpeed: 56, accel: 28, turnSpeed: 2.05, bodyStyle: 'muscle' as const },
+  { id: 'drift', name: 'Kifaru Drift-X', price: 1600, maxSpeed: 62, accel: 31, turnSpeed: 2.65, bodyStyle: 'coupe' as const },
+  { id: 'rally', name: 'Savanna Aero-4', price: 2200, maxSpeed: 66, accel: 35, turnSpeed: 2.75, bodyStyle: 'coupe' as const },
+  { id: 'hyper', name: 'Nyati-X1 Hyper', price: 3000, maxSpeed: 74, accel: 39, turnSpeed: 2.5, bodyStyle: 'hyper' as const },
+  { id: 'interceptor', name: 'Nairobi Enforcer GT', price: 4200, maxSpeed: 78, accel: 41, turnSpeed: 2.45, bodyStyle: 'muscle' as const },
+  { id: 'phantom', name: 'Kilimanjaro Phantom-Z', price: 6500, maxSpeed: 84, accel: 45, turnSpeed: 2.7, bodyStyle: 'hyper' as const },
 ];
 
 export const CITY_RAMPS: RampObj[] = [
@@ -420,6 +420,7 @@ export function stepVehiclePhysics(
     heatTimer,
   };
 }
+
 
 
 
