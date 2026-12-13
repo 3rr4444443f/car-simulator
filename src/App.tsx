@@ -1,4 +1,5 @@
-﻿import { soundEngine } from './systems/soundEngine';
+﻿import * as THREE from 'three';
+import { soundEngine } from './systems/soundEngine';
 import { useState, useEffect, useRef, useMemo } from 'react';
 import { Canvas, useFrame } from '@react-three/fiber';
 import type {
@@ -1111,6 +1112,7 @@ export default function App() {
     </div>
   );
 }
+
 
 
 
