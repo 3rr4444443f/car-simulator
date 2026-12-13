@@ -1,16 +1,20 @@
 ﻿{
   "origin": { "lat": -1.2884, "lon": 36.8233, "name": "KICC, Nairobi" },
   "roads": [
-    { "id": "uhuru-hwy", "name": "Uhuru Highway", "kind": "trunk", "width": 16, "elevated": false, "points": [[0, -180], [0, 0], [0, 180]] },
-    { "id": "kenyatta-ave", "name": "Kenyatta Avenue", "kind": "primary", "width": 13, "elevated": false, "points": [[-170, -18], [0, -14], [165, -10]] },
-    { "id": "haile-selassie", "name": "Haile Selassie Ave", "kind": "primary", "width": 14, "elevated": false, "points": [[-165, 24], [0, 24], [160, 24]] },
-    { "id": "moi-ave", "name": "Moi Avenue", "kind": "secondary", "width": 11, "elevated": false, "points": [[-34, -155], [-28, 0], [-22, 155]] },
-    { "id": "kimathi-st", "name": "Kimathi Street", "kind": "secondary", "width": 10, "elevated": false, "points": [[28, -150], [22, 0], [18, 145]] },
-    { "id": "expressway-viaduct", "name": "Nairobi Expressway", "kind": "motorway", "width": 15, "elevated": true, "points": [[-18, -175], [-6, -45], [0, 0], [8, 55], [14, 175]] }
+    { "id": "uhuru-hwy", "name": "Uhuru Highway", "kind": "trunk", "width": 18, "elevated": false, "points": [[0, -200], [0, 0], [0, 200]] },
+    { "id": "kenyatta-ave", "name": "Kenyatta Avenue", "kind": "primary", "width": 15, "elevated": false, "points": [[-190, -40], [0, -40], [190, -40]] },
+    { "id": "haile-selassie", "name": "Haile Selassie Ave", "kind": "primary", "width": 15, "elevated": false, "points": [[-190, 40], [0, 40], [190, 40]] },
+    { "id": "university-way", "name": "University Way", "kind": "secondary", "width": 13, "elevated": false, "points": [[-190, -120], [0, -120], [190, -120]] },
+    { "id": "bunyala-rd", "name": "Bunyala Road", "kind": "secondary", "width": 13, "elevated": false, "points": [[-190, 120], [0, 120], [190, 120]] },
+    { "id": "moi-ave", "name": "Moi Avenue", "kind": "secondary", "width": 13, "elevated": false, "points": [[-56, -190], [-56, 0], [-56, 190]] },
+    { "id": "kimathi-st", "name": "Kimathi Street", "kind": "secondary", "width": 13, "elevated": false, "points": [[56, -190], [56, 0], [56, 190]] },
+    { "id": "westlands-ring", "name": "Waiyaki Link", "kind": "secondary", "width": 13, "elevated": false, "points": [[-128, -190], [-128, 0], [-128, 190]] },
+    { "id": "eastside-ring", "name": "Mombasa Link", "kind": "secondary", "width": 13, "elevated": false, "points": [[128, -190], [128, 0], [128, 190]] },
+    { "id": "expressway-viaduct", "name": "Nairobi Expressway", "kind": "motorway", "width": 14, "elevated": true, "points": [[16, -190], [16, 0], [16, 190]] }
   ],
   "landmarks": [
-    { "id": "kicc", "name": "KICC Tower", "x": -52, "z": -52, "radius": 11, "height": 58, "accent": "#22d3ee" },
-    { "id": "times-tower", "name": "Times Tower", "x": 54, "z": 48, "radius": 10, "height": 68, "accent": "#f59e0b" },
-    { "id": "gtc-westlands", "name": "GTC Cyber Spire", "x": -62, "z": 56, "radius": 11, "height": 62, "accent": "#a855f7" }
+    { "id": "kicc", "name": "KICC Tower", "x": -28, "z": -16, "radius": 10, "height": 64, "accent": "#22d3ee" },
+    { "id": "times-tower", "name": "Times Tower", "x": 86, "z": 74, "radius": 11, "height": 76, "accent": "#f59e0b" },
+    { "id": "gtc-westlands", "name": "GTC Cyber Spire", "x": -92, "z": -78, "radius": 11, "height": 82, "accent": "#a855f7" }
   ]
 }

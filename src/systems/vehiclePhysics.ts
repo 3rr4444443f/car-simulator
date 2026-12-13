@@ -19,17 +19,17 @@ export const CAR_CATALOG = [
 ];
 
 export const CITY_RAMPS: RampObj[] = [
-  { x: 0, z: -55, rotation: 0, width: 8, length: 12, height: 3.2 },
-  { x: 65, z: 0, rotation: Math.PI / 2, width: 8, length: 12, height: 3.2 },
-  { x: 0, z: 65, rotation: Math.PI, width: 8, length: 12, height: 3.2 },
-  { x: -65, z: 0, rotation: -Math.PI / 2, width: 8, length: 12, height: 3.2 },
+  { x: 16, z: -158, rotation: 0, width: 12, length: 34, height: 9.5 },
+  { x: 16, z: 158, rotation: Math.PI, width: 12, length: 34, height: 9.5 },
+  { x: 0, z: -80, rotation: 0, width: 8, length: 12, height: 2.8 },
+  { x: 0, z: 80, rotation: Math.PI, width: 8, length: 12, height: 2.8 },
 ];
 
 export const POLICE_ROADBLOCKS: { x: number; z: number; axis: 'x' | 'z' }[] = [
-  { x: 0, z: -42, axis: 'x' },
-  { x: 42, z: 0, axis: 'z' },
-  { x: 0, z: 42, axis: 'x' },
-  { x: -42, z: 0, axis: 'z' },
+  { x: 0, z: -60, axis: 'x' },
+  { x: 92, z: -40, axis: 'z' },
+  { x: 0, z: 60, axis: 'x' },
+  { x: -92, z: 40, axis: 'z' },
 ];
 
 export interface RaceTrackDef {
@@ -44,31 +44,18 @@ export interface RaceTrackDef {
 export const RACE_TRACKS: RaceTrackDef[] = [
   {
     id: 'downtown_sprint',
-    name: 'Downtown Sprint',
+    name: 'Uhuru & Kenyatta Circuit',
     difficulty: 'Standard',
-    prize: 500,
-    start: { x: 0, z: 28 },
+    prize: 650,
+    start: { x: 0, z: 20 },
     gates: [
-      [0, -45],
-      [56, -56],
-      [84, 0],
-      [45, 72],
-      [0, 14],
-    ],
-  },
-  {
-    id: 'neon_outer_ring',
-    name: 'Neon Outer Ring',
-    difficulty: 'Pro',
-    prize: 850,
-    start: { x: 0, z: 28 },
-    gates: [
-      [-56, -56],
-      [0, -92],
-      [88, -88],
-      [96, 48],
-      [0, 92],
-      [-76, 42],
+      [0, -40],
+      [56, -40],
+      [56, 40],
+      [0, 40],
+      [-56, 40],
+      [-56, -40],
+      [0, -40],
     ],
   },
   {
@@ -76,40 +63,59 @@ export const RACE_TRACKS: RaceTrackDef[] = [
     name: 'Nairobi Expressway Sprint',
     difficulty: 'Technical',
     prize: 1100,
-    start: { x: -12, z: -135 },
+    start: { x: 0, z: -115 },
     gates: [
-      [-6, -45],
-      [0, 0],
-      [8, 55],
-      [14, 145],
-      [54, 48],
-      [-52, -52],
+      [0, -40],
+      [0, 40],
+      [0, 120],
+      [128, 120],
+      [128, -40],
+      [56, -40],
+      [0, -120],
+    ],
+  },
+  {
+    id: 'neon_outer_ring',
+    name: 'CBD Grand Perimeter',
+    difficulty: 'Pro',
+    prize: 1400,
+    start: { x: 0, z: 20 },
+    gates: [
+      [0, -120],
+      [128, -120],
+      [128, 120],
+      [-128, 120],
+      [-128, -120],
+      [0, -120],
     ],
   },
   {
     id: 'harbor_hairpins',
-    name: 'Harbor Drift Hairpins',
+    name: 'Moi & Kimathi Drift Run',
     difficulty: 'Technical',
-    prize: 700,
-    start: { x: 0, z: 28 },
+    prize: 850,
+    start: { x: -56, z: 20 },
     gates: [
-      [34, -28],
-      [-34, -48],
-      [42, -84],
-      [-48, 22],
-      [38, 64],
+      [-56, -40],
+      [56, -40],
+      [56, 40],
+      [-56, 40],
+      [-56, -120],
+      [56, -120],
     ],
   },
 ];
 
-export const STREET_RACE_START = { x: 0, z: 28 };
+export const STREET_RACE_START = { x: 0, z: 20 };
 
 export const STREET_RACE_GATES: [number, number][] = [
-  [0, -45],
-  [56, -56],
-  [84, 0],
-  [45, 72],
-  [0, 14],
+  [0, -40],
+  [56, -40],
+  [56, 40],
+  [0, 40],
+  [-56, 40],
+  [-56, -40],
+  [0, -40],
 ];
 
 const REVERSE_MAX = -18;
@@ -120,25 +126,42 @@ const COMBO_WINDOW = 4.6;
 
 export function generateCityBuildings(): BuildingBox[] {
   const list: BuildingBox[] = [];
-  const palette = ['#1e293b', '#334155', '#0f172a', '#27272a'];
+  const palette = ['#0f172a', '#1e293b', '#172554', '#1e1b4b'];
 
-  for (let gx = -4; gx <= 4; gx++) {
-    for (let gz = -4; gz <= 4; gz++) {
-      if (gx === 0 || gz === 0 || (gx === 1 && gz === -1) || (gx === -1 && gz === -1)) continue;
-      const h = 10 + ((Math.abs(gx * 7 + gz * 13) % 5) * 6);
+  // Clean city blocks bounded strictly between the road avenues:
+  // X avenues at: -128, -56, 0, +56, +128
+  // Z avenues at: -120, -40, +40, +120
+  const blockCentersX = [-164, -92, -28, 36, 92, 164];
+  const blockCentersZ = [-160, -80, 0, 80, 160];
+
+  for (let ix = 0; ix < blockCentersX.length; ix++) {
+    for (let iz = 0; iz < blockCentersZ.length; iz++) {
+      const bx = blockCentersX[ix];
+      const bz = blockCentersZ[iz];
+
+      // Reserve spaces for iconic landmarks (KICC at -28,-16; GTC at -92,-78; Times Tower at 86,74)
+      if ((bx === -28 && bz === 0) || (bx === -92 && bz === -80) || (bx === 92 && bz === 80)) {
+        continue;
+      }
+
+      const seed = Math.abs(ix * 17 + iz * 31);
+      const isCentral = Math.abs(bx) <= 92 && Math.abs(bz) <= 80;
+      const h = (isCentral ? 26 : 14) + (seed % 6) * 8;
+      const halfW = bx === 36 ? 9.5 : 14;
+      const halfD = 18;
+
       list.push({
-        x: gx * 28,
-        z: gz * 28,
-        halfW: 8,
-        halfD: 8,
+        x: bx,
+        z: bz,
+        halfW,
+        halfD,
         h,
-        color: palette[Math.abs(gx + gz) % palette.length],
+        color: palette[seed % palette.length],
       });
     }
   }
   return list;
 }
-
 export function stepVehiclePhysics(
   state: CarState,
   controls: ControlsState,
@@ -436,6 +459,7 @@ export function stepVehiclePhysics(
     heatTimer,
   };
 }
+
 
 
 
