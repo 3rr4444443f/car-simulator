@@ -418,6 +418,29 @@ function SimulationLoop({
 
       let extraCash = 0;
 
+      // Near-miss high-speed overtake bonus around traffic
+      if (Math.abs(next.speed) > 15) {
+        const nowSec = performance.now() / 1000;
+        for (const t of traffic) {
+          const lastHit = nearMissCooldownRef.current.get(t.id) ?? 0;
+          if (nowSec - lastHit < 1.4) continue;
+          const dist = Math.hypot(next.position[0] - t.x, next.position[2] - t.z);
+          if (dist >= 2.35 && dist <= 4.6) {
+            nearMissCooldownRef.current.set(t.id, nowSec);
+            extraCash += 35;
+            next = {
+              ...next,
+              comboCount: (next.comboCount ?? 0) + 1,
+              comboPoints: (next.comboPoints ?? 0) + 150,
+              comboTimer: 4.0,
+            };
+            soundEngine.playTone(740, 0.11, 'triangle', 0.16);
+            onCashGain('NEAR MISS', 35, 'good');
+            break;
+          }
+        }
+      }
+
       if (next.wantedLevel >= 4 && Math.abs(next.speed) > 10) {
         POLICE_ROADBLOCKS.forEach((rb, idx) => {
           if (smashedRoadblocksRef.current.has(idx)) return;
@@ -552,6 +575,7 @@ export default function App() {
   const [race, setRace] = useState<RaceState>(INITIAL_RACE);
   const [cashPopup, setCashPopup] = useState<CashPopup | null>(null);
   const popupIdRef = useRef(0);
+  const nearMissCooldownRef = useRef>(new Map());
 
   const [selectedTrackId, setSelectedTrackId] = useState<string>(RACE_TRACKS[0].id);
   const activeTrack = RACE_TRACKS.find((t) => t.id === selectedTrackId) ?? RACE_TRACKS[0];
@@ -1172,6 +1196,7 @@ export default function App() {
     </div>
   );
 }
+
 
 
 

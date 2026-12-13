@@ -2,6 +2,7 @@
   private ctx: AudioContext | null = null;
   private oscPrimary: OscillatorNode | null = null;
   private oscSub: OscillatorNode | null = null;
+  private oscTurbo: OscillatorNode | null = null;
   private masterGain: GainNode | null = null;
   private engineGain: GainNode | null = null;
   private muted = false;
@@ -39,6 +40,15 @@
 
       this.oscPrimary.start();
       this.oscSub.start();
+
+      this.oscTurbo = this.ctx.createOscillator();
+      this.oscTurbo.type = 'sine';
+      this.oscTurbo.frequency.value = 900;
+      const turboGain = this.ctx.createGain();
+      turboGain.gain.value = 0.08;
+      this.oscTurbo.connect(turboGain);
+      turboGain.connect(this.engineGain);
+      this.oscTurbo.start();
     }
     if (this.ctx.state === 'suspended') {
       this.ctx.resume().catch(() => {});
@@ -66,6 +76,10 @@
     const rpmHz = 46 + normSpeed * 135 + (boosting ? 38 : 0) + (drifting ? 14 : 0);
     this.oscPrimary.frequency.setTargetAtTime(rpmHz, this.ctx.currentTime, 0.05);
     this.oscSub.frequency.setTargetAtTime(rpmHz * 0.5, this.ctx.currentTime, 0.05);
+    if (this.oscTurbo) {
+      const whistleHz = 850 + normSpeed * 2200 + (boosting ? 750 : 0);
+      this.oscTurbo.frequency.setTargetAtTime(whistleHz, this.ctx.currentTime, 0.05);
+    }
     const targetVol = 0.08 + normSpeed * 0.16 + (boosting ? 0.06 : 0);
     this.engineGain.gain.setTargetAtTime(targetVol, this.ctx.currentTime, 0.06);
   }
@@ -104,4 +118,5 @@
 }
 
 export const soundEngine = new SoundEngine();
+
 
