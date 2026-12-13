@@ -1,4 +1,5 @@
-﻿import { useMemo } from 'react';
+﻿import { useEffect, useMemo } from 'react';
+import * as THREE from 'three';
 import type { BuildingBox, CashCrate, MissionCheckpoint, RaceState } from '../types/game';
 import { CITY_RAMPS, RACE_TRACKS, type RaceTrackDef } from '../systems/vehiclePhysics';
 
@@ -11,6 +12,84 @@ interface Props {
   activeTrack?: RaceTrackDef;
 }
 
+function createAsphaltTextures() {
+  const colorCanvas = document.createElement('canvas');
+  colorCanvas.width = 256;
+  colorCanvas.height = 256;
+  const cCtx = colorCanvas.getContext('2d');
+  const bumpCanvas = document.createElement('canvas');
+  bumpCanvas.width = 256;
+  bumpCanvas.height = 256;
+  const bCtx = bumpCanvas.getContext('2d');
+
+  if (cCtx && bCtx) {
+    cCtx.fillStyle = '#27272a';
+    cCtx.fillRect(0, 0, 256, 256);
+    bCtx.fillStyle = '#808080';
+    bCtx.fillRect(0, 0, 256, 256);
+
+    for (let i = 0; i < 4200; i++) {
+      const x = Math.random() * 256;
+      const y = Math.random() * 256;
+      const shade = 28 + Math.floor(Math.random() * 28);
+      cCtx.fillStyle = `rgb(${shade},${shade},${shade + 3})`;
+      cCtx.fillRect(x, y, 2, 2);
+
+      const bVal = 95 + Math.floor(Math.random() * 75);
+      bCtx.fillStyle = `rgb(${bVal},${bVal},${bVal})`;
+      bCtx.fillRect(x, y, 2, 2);
+    }
+  }
+
+  const map = new THREE.CanvasTexture(colorCanvas);
+  map.wrapS = THREE.RepeatWrapping;
+  map.wrapT = THREE.RepeatWrapping;
+  map.repeat.set(28, 28);
+
+  const bumpMap = new THREE.CanvasTexture(bumpCanvas);
+  bumpMap.wrapS = THREE.RepeatWrapping;
+  bumpMap.wrapT = THREE.RepeatWrapping;
+  bumpMap.repeat.set(28, 28);
+
+  return { map, bumpMap };
+}
+
+function createFacadeTexture() {
+  const canvas = document.createElement('canvas');
+  canvas.width = 256;
+  canvas.height = 512;
+  const ctx = canvas.getContext('2d');
+
+  if (ctx) {
+    ctx.fillStyle = '#18181b';
+    ctx.fillRect(0, 0, 256, 512);
+
+    const cols = 8;
+    const rows = 20;
+    const padX = 10;
+    const padY = 8;
+    const cellW = (256 - padX * (cols + 1)) / cols;
+    const cellH = (512 - padY * (rows + 1)) / rows;
+
+    for (let r = 0; r < rows; r++) {
+      for (let c = 0; c < cols; c++) {
+        const x = padX + c * (cellW + padX);
+        const y = padY + r * (cellH + padY);
+        const lit = Math.random() > 0.62;
+        ctx.fillStyle = lit ? '#fde68a' : '#27272a';
+        ctx.globalAlpha = lit ? 0.42 : 0.78;
+        ctx.fillRect(x, y, cellW, cellH);
+      }
+    }
+    ctx.globalAlpha = 1;
+  }
+
+  const tex = new THREE.CanvasTexture(canvas);
+  tex.wrapS = THREE.RepeatWrapping;
+  tex.wrapT = THREE.RepeatWrapping;
+  tex.repeat.set(1, 2);
+  return tex;
+}
 export function CityWorld({ buildings, checkpoint, isNight, crates, race, activeTrack = RACE_TRACKS[0] }: Props) {
   const lampPositions = useMemo(() => {
     const coords: [number, number][] = [];
@@ -33,6 +112,17 @@ export function CityWorld({ buildings, checkpoint, isNight, crates, race, active
     }
     return list;
   }, []);
+
+  const { map: asphaltMap, bumpMap: asphaltBump } = useMemo(() => createAsphaltTextures(), []);
+  const facadeTex = useMemo(() => createFacadeTexture(), []);
+
+  useEffect(() => {
+    return () => {
+      asphaltMap.dispose();
+      asphaltBump.dispose();
+      facadeTex.dispose();
+    };
+  }, [asphaltMap, asphaltBump, facadeTex]);
 
   const activeRaceGate = race.active ? activeTrack.gates[race.gateIndex] : null;
   const nextRaceGate = race.active ? activeTrack.gates[race.gateIndex + 1] : null;
@@ -67,13 +157,13 @@ export function CityWorld({ buildings, checkpoint, isNight, crates, race, active
         <meshStandardMaterial color="#18181b" roughness={0.85} />
       </mesh>
 
-      <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, 0.02, 0]}>
+      <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, 0.02, 0]} receiveShadow>
         <planeGeometry args={[14, 360]} />
-        <meshStandardMaterial color="#27272a" />
+        <meshStandardMaterial map={asphaltMap} bumpMap={asphaltBump} bumpScale={0.04} roughness={0.78} metalness={0.08} />
       </mesh>
-      <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, 0.02, 0]}>
+      <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, 0.02, 0]} receiveShadow>
         <planeGeometry args={[360, 14]} />
-        <meshStandardMaterial color="#27272a" />
+        <meshStandardMaterial map={asphaltMap} bumpMap={asphaltBump} bumpScale={0.04} roughness={0.78} metalness={0.08} />
       </mesh>
 
       {/* Road Center Dashes */}
@@ -121,7 +211,7 @@ export function CityWorld({ buildings, checkpoint, isNight, crates, race, active
         <group key={`bldg-${idx}`} position={[b.x, 0, b.z]}>
           <mesh position={[0, b.h / 2, 0]} castShadow receiveShadow>
             <boxGeometry args={[b.halfW * 2, b.h, b.halfD * 2]} />
-            <meshStandardMaterial color={b.color || '#18181b'} roughness={0.65} metalness={0.25} />
+            <meshStandardMaterial color={b.color || '#27272a'} map={facadeTex} emissiveMap={facadeTex} emissive={isNight ? '#fbbf24' : '#000000'} emissiveIntensity={isNight ? 0.55 : 0} roughness={0.58} metalness={0.28} />
           </mesh>
           {isNight && b.h > 10 && (
             <mesh position={[0, Math.min(b.h - 1.2, 12), 0]}>
@@ -255,7 +345,20 @@ export function CityWorld({ buildings, checkpoint, isNight, crates, race, active
         </mesh>
       </group>
 
-      {/* Gas Station Refuel Zone at (28, 0, -28) */}
+            {/* Nairobi Corridor Markers (Waiyaki Way / Westlands & Mombasa Rd / Industrial) */}
+      <group position={[-28, 0.03, -28]}>
+        <mesh rotation={[-Math.PI / 2, 0, 0]}>
+          <ringGeometry args={[5.8, 6.3, 32]} />
+          <meshStandardMaterial color="#16a34a" emissive="#16a34a" emissiveIntensity={1.6} />
+        </mesh>
+      </group>
+      <group position={[28, 0.03, -28]}>
+        <mesh rotation={[-Math.PI / 2, 0, 0]}>
+          <ringGeometry args={[5.8, 6.3, 32]} />
+          <meshStandardMaterial color="#dc2626" emissive="#dc2626" emissiveIntensity={1.6} />
+        </mesh>
+      </group>
+      {/* Nairobi Refuel Stop - Mombasa Rd Corridor at (28, 0, -28) */}
       <group position={[28, 0, -28]}>
         <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, 0.03, 0]}>
           <ringGeometry args={[4.5, 5.2, 32]} />
@@ -267,7 +370,7 @@ export function CityWorld({ buildings, checkpoint, isNight, crates, race, active
         </mesh>
       </group>
 
-      {/* Dealership & Tuning Garage Pad at (-28, 0, -28) */}
+      {/* Nairobi Tuning Garage - Waiyaki Way Corridor at (-28, 0, -28) */}
       <group position={[-28, 0, -28]}>
         <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, 0.03, 0]}>
           <ringGeometry args={[4.5, 5.2, 32]} />
@@ -320,6 +423,7 @@ export function CityWorld({ buildings, checkpoint, isNight, crates, race, active
     </group>
   );
 }
+
 
 
 

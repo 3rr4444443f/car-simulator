@@ -28,12 +28,12 @@ export function CameraRig({ car, mode }: Props) {
     );
 
     if (camera instanceof THREE.PerspectiveCamera) {
-      const nitroFovBonus = car.isBoosting ? 11 : 0;
+      const nitroFovBonus = car.isBoosting ? 14 : 0;
       const targetFov =
         mode === 'cockpit'
           ? 72 + nitroFovBonus * 0.7
-          : 60 + Math.min(22, Math.abs(car.speed) * 0.45) + nitroFovBonus;
-      camera.fov += (targetFov - camera.fov) * clampedDt * 6.5;
+          : 60 + Math.min(26, Math.abs(car.speed) * 0.52) + nitroFovBonus;
+      camera.fov += (targetFov - camera.fov) * Math.min(1, clampedDt * 8.5);
       camera.updateProjectionMatrix();
     }
 
@@ -70,5 +70,6 @@ export function CameraRig({ car, mode }: Props) {
 
   return null;
 }
+
 
 

@@ -112,8 +112,8 @@ export function HUD({
           style={{
             opacity: speedStreakOpacity,
             background: car.isBoosting
-              ? 'radial-gradient(circle at center, transparent 52%, rgba(14, 165, 233, 0.45) 100%)'
-              : 'radial-gradient(circle at center, transparent 58%, rgba(255, 255, 255, 0.25) 100%)',
+  ? 'repeating-conic-gradient(from 0deg at 50% 50%, rgba(56, 189, 248, 0.28) 0deg 2deg, transparent 2deg 12deg), radial-gradient(circle at center, transparent 48%, rgba(14, 165, 233, 0.5) 100%)'
+  : 'repeating-conic-gradient(from 0deg at 50% 50%, rgba(255, 255, 255, 0.16) 0deg 1.5deg, transparent 1.5deg 15deg), radial-gradient(circle at center, transparent 55%, rgba(255, 255, 255, 0.28) 100%)',
           }}
         />
       )}
@@ -474,6 +474,7 @@ export function HUD({
     </div>
   );
 }
+
 
 
 
