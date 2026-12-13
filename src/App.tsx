@@ -187,9 +187,9 @@ const SKY_PRESETS: Record<
   TimeOfDay,
   { bg: string; fogNear: number; fogFar: number; ambient: number; sun: number; sunColor: string }
 > = {
-  night: { bg: '#090d16', fogNear: 45, fogFar: 160, ambient: 0.45, sun: 1.4, sunColor: '#93c5fd' },
-  sunset: { bg: '#2a121d', fogNear: 50, fogFar: 175, ambient: 0.65, sun: 2.0, sunColor: '#fb923c' },
-  day: { bg: '#38bdf8', fogNear: 65, fogFar: 210, ambient: 0.95, sun: 2.2, sunColor: '#fffbeb' },
+  night: { bg: '#070b14', fogNear: 42, fogFar: 155, ambient: 0.42, sun: 1.55, sunColor: '#93c5fd' },
+  sunset: { bg: '#28101c', fogNear: 48, fogFar: 170, ambient: 0.62, sun: 2.25, sunColor: '#fb923c' },
+  day: { bg: '#38bdf8', fogNear: 68, fogFar: 220, ambient: 0.88, sun: 2.45, sunColor: '#fffbeb' },
 };
 
 function SimulationLoop({
@@ -453,8 +453,9 @@ function SimulationLoop({
     <>
       <color attach="background" args={[sky.bg]} />
       <fog attach="fog" args={[sky.bg, sky.fogNear, sky.fogFar]} />
-      <ambientLight intensity={sky.ambient} />
-      <directionalLight position={[40, 60, 20]} intensity={sky.sun} color={sky.sunColor} castShadow />
+      <hemisphereLight args={[sky.sunColor, '#18181b', sky.ambient * 0.85]} />
+      <ambientLight intensity={sky.ambient * 0.45} />
+      <directionalLight position={[42, 64, 24]} intensity={sky.sun} color={sky.sunColor} castShadow shadow-mapSize={[2048, 2048]} shadow-camera-left={-95} shadow-camera-right={95} shadow-camera-top={95} shadow-camera-bottom={-95} shadow-camera-near={5} shadow-camera-far={220} shadow-bias={-0.0004} />
       <CameraRig car={car} mode={cameraMode} />
       <CityWorld
           activeTrack={activeTrack}
@@ -1005,7 +1006,7 @@ export default function App() {
 
   return (
     <div className="h-screen w-screen bg-black overflow-hidden">
-      <Canvas shadows dpr={[1, 2]}>
+      <Canvas shadows dpr={[1, 2]} gl={{ antialias: true, toneMapping: THREE.ACESFilmicToneMapping, toneMappingExposure: 1.08 }}>
         <SimulationLoop
           car={car}
           setCar={setCar}
@@ -1110,6 +1111,7 @@ export default function App() {
     </div>
   );
 }
+
 
 
 

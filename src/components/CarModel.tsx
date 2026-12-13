@@ -57,7 +57,7 @@ export function CarModel({ car }: Props) {
               isMuscle ? 4.55 : 4.3,
             ]}
           />
-          <meshStandardMaterial color={car.paintColor} metalness={0.65} roughness={0.22} />
+          <meshPhysicalMaterial color={car.paintColor} metalness={0.68} roughness={0.2} clearcoat={0.9} clearcoatRoughness={0.12} />
         </mesh>
 
         {/* Widebody Fender Flares */}
@@ -192,3 +192,4 @@ export function CarModel({ car }: Props) {
     </group>
   );
 }
+
