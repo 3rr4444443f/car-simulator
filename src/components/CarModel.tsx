@@ -19,7 +19,6 @@ function createChassisGeometry(style: 'sedan' | 'muscle' | 'coupe' | 'hyper', wi
   const roofH = isHyper ? 0.68 : isMuscle ? 0.84 : 0.78;
   const tailH = isHyper ? 0.46 : 0.56;
 
-  // Side silhouette in (Z, Y) plane -> extruded along X then centered
   shape.moveTo(noseZ, 0.04);
   shape.lineTo(noseZ - 0.08, noseH);
   shape.lineTo(-1.35, hoodH);
@@ -41,7 +40,6 @@ function createChassisGeometry(style: 'sedan' | 'muscle' | 'coupe' | 'hyper', wi
     curveSegments: 8,
   });
 
-  // Rotate so X = width, Y = up, Z = forward(-Z)/rear(+Z)
   geom.rotateY(Math.PI / 2);
   geom.center();
   geom.computeVertexNormals();
@@ -110,7 +108,6 @@ export function CarModel({ car }: Props) {
     groupRef.current.position.set(...car.position);
     groupRef.current.rotation.y = car.rotation;
 
-    // Active hydraulic rear wing angle: air-brake tilt on deceleration, flat aero on nitro
     if (wingRef.current) {
       const accel = (car.speed - prevSpeedRef.current) / Math.max(dt, 0.008);
       prevSpeedRef.current = car.speed;
@@ -134,7 +131,6 @@ export function CarModel({ car }: Props) {
 
   return (
     <group ref={groupRef}>
-      {/* Hover-Skirt Cyber Underglow */}
       {car.neonColor !== 'none' && (
         <group position={[0, 0.1, 0]}>
           <mesh>
@@ -150,9 +146,7 @@ export function CarModel({ car }: Props) {
         </group>
       )}
 
-      {/* Sprung Body Pitch & Roll */}
       <group rotation={[car.pitch, 0, car.roll]} position={[0, isHyper ? 0.5 : 0.56, 0]}>
-        {/* Sculpted Main Cyber Chassis */}
         <mesh geometry={chassisGeom} castShadow receiveShadow>
           <meshPhysicalMaterial
             color={car.paintColor}
@@ -163,7 +157,6 @@ export function CarModel({ car }: Props) {
           />
         </mesh>
 
-        {/* Tinted Cyber-Glass Canopy */}
         <mesh geometry={canopyGeom} position={[0, isHyper ? 0.24 : 0.3, 0.04]} castShadow>
           <meshPhysicalMaterial
             color="#060b16"
@@ -175,11 +168,11 @@ export function CarModel({ car }: Props) {
           />
         </mesh>
 
-        {/* Carbon-Fiber Front Splitter & Side Aero Skirts */}
         <mesh position={[0, -0.24, -2.18]}>
           <boxGeometry args={[hasWidebody ? 2.16 : 1.94, 0.06, 0.48]} />
           <meshStandardMaterial color="#090d16" metalness={0.85} roughness={0.22} />
         </mesh>
+
         {[-1, 1].map((side) => (
           <mesh key={side} position={[side * (hasWidebody ? 1.06 : 0.95), -0.22, 0.02]}>
             <boxGeometry args={[0.14, 0.07, 3.45]} />
@@ -187,7 +180,6 @@ export function CarModel({ car }: Props) {
           </mesh>
         ))}
 
-        {/* Glowing Cyber Side-Blade Accent Strips */}
         {[-1, 1].map((side) => (
           <mesh key={side} position={[side * (hasWidebody ? 1.11 : 0.99), -0.1, 0.1]}>
             <boxGeometry args={[0.03, 0.045, 2.75]} />
@@ -199,7 +191,6 @@ export function CarModel({ car }: Props) {
           </mesh>
         ))}
 
-        {/* Widebody Aero Fender Flares */}
         {hasWidebody &&
           [
             [-1.04, -0.08, -1.35],
@@ -215,9 +206,9 @@ export function CarModel({ car }: Props) {
                 roughness={0.18}
                 clearcoat={0.9}
               />
+            </mesh>
           ))}
 
-        {/* Muscle Supercharger Plasma Intake */}
         {isMuscle && (
           <group position={[0, 0.25, -1.12]}>
             <mesh>
@@ -231,7 +222,6 @@ export function CarModel({ car }: Props) {
           </group>
         )}
 
-        {/* Enforcer / Rally Roof Cyber Lightbar */}
         {(isEnforcer || spec.id === 'rally') && (
           <group position={[0, 0.48, 0.05]}>
             <mesh>
@@ -257,7 +247,6 @@ export function CarModel({ car }: Props) {
           </group>
         )}
 
-        {/* Phantom-Z Dorsal Fin Stabilizer */}
         {isPhantom && (
           <mesh position={[0, 0.42, 1.15]}>
             <boxGeometry args={[0.05, 0.34, 1.45]} />
@@ -265,7 +254,6 @@ export function CarModel({ car }: Props) {
           </mesh>
         )}
 
-        {/* Active Hydraulic Rear Aero Wing */}
         {hasSpoiler && (
           <group position={[0, 0.34, 1.98]}>
             <mesh position={[-0.64, 0.08, 0]}>
@@ -281,7 +269,6 @@ export function CarModel({ car }: Props) {
                 <boxGeometry args={[hasWidebody ? 2.12 : 1.94, 0.06, 0.36]} />
                 <meshStandardMaterial color="#090d16" metalness={0.88} roughness={0.18} />
               </mesh>
-              {/* Wing-tip LED endplates */}
               {[-1, 1].map((side) => (
                 <mesh key={side} position={[side * (hasWidebody ? 1.07 : 0.98), 0.02, 0]}>
                   <boxGeometry args={[0.04, 0.2, 0.42]} />
@@ -296,11 +283,11 @@ export function CarModel({ car }: Props) {
           </group>
         )}
 
-        {/* Rear Cyber Diffuser & Quad Plasma Exhaust Thrusters */}
         <mesh position={[0, -0.22, 2.2]}>
           <boxGeometry args={[1.65, 0.14, 0.28]} />
           <meshStandardMaterial color="#090d16" metalness={0.9} roughness={0.2} />
         </mesh>
+
         {[-0.54, -0.24, 0.24, 0.54].map((ex, i) => (
           <mesh key={i} position={[ex, -0.18, 2.33]} rotation={[Math.PI / 2, 0, 0]}>
             <cylinderGeometry args={[0.075, 0.09, 0.14, 12]} />
@@ -312,7 +299,6 @@ export function CarModel({ car }: Props) {
           </mesh>
         ))}
 
-        {/* Dual-Core Nitro Afterburner Plumes */}
         {car.isBoosting && (
           <>
             {[-0.4, 0.4].map((ex, i) => (
@@ -330,13 +316,11 @@ export function CarModel({ car }: Props) {
           </>
         )}
 
-        {/* Cockpit Holographic Steering Yoke */}
         <mesh position={[-0.38, 0.22, 0.48]} rotation={[0.4, 0, car.steeringAngle * 1.8]}>
           <torusGeometry args={[0.16, 0.028, 8, 20]} />
           <meshStandardMaterial color="#0f172a" emissive="#38bdf8" emissiveIntensity={0.8} />
         </mesh>
 
-        {/* Full-Width Front Laser DRL Lightbar */}
         <mesh position={[0, -0.05, -2.33]}>
           <boxGeometry args={[hasWidebody ? 1.86 : 1.68, 0.075, 0.06]} />
           <meshStandardMaterial
@@ -357,7 +341,6 @@ export function CarModel({ car }: Props) {
           />
         )}
 
-        {/* Sequential Front Amber Blinkers */}
         <mesh position={[-0.92, -0.05, -2.3]}>
           <boxGeometry args={[0.16, 0.09, 0.07]} />
           <meshStandardMaterial color="#f59e0b" emissive="#f59e0b" emissiveIntensity={leftSignalActive ? 5.5 : 0} />
@@ -367,7 +350,6 @@ export function CarModel({ car }: Props) {
           <meshStandardMaterial color="#f59e0b" emissive="#f59e0b" emissiveIntensity={rightSignalActive ? 5.5 : 0} />
         </mesh>
 
-        {/* Full-Width Rear Cyber Plasma Tail-Blade */}
         <mesh position={[0, 0.06, 2.31]}>
           <boxGeometry args={[hasWidebody ? 1.88 : 1.7, 0.09, 0.06]} />
           <meshStandardMaterial
@@ -378,7 +360,6 @@ export function CarModel({ car }: Props) {
         </mesh>
       </group>
 
-      {/* Steerable & Spinning Cyber Turbo-Fan Wheels */}
       {[
         [-halfTrack, 0.38, -1.36, true],
         [halfTrack, 0.38, -1.36, true],
@@ -395,7 +376,6 @@ export function CarModel({ car }: Props) {
               <cylinderGeometry args={[0.39, 0.39, 0.3, 22]} />
               <meshStandardMaterial color="#0f172a" roughness={0.75} />
             </mesh>
-            {/* Glowing Aero Rim Ring */}
             <mesh>
               <cylinderGeometry args={[0.26, 0.26, 0.31, 18]} />
               <meshStandardMaterial
@@ -416,5 +396,3 @@ export function CarModel({ car }: Props) {
     </group>
   );
 }
-
-
