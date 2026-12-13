@@ -162,7 +162,7 @@ export function GarageModal({
               <div className="space-y-2">
                 {(['engine', 'turbo', 'tires'] as (keyof UpgradeLevels)[]).map((part) => {
                   const lvl = car.upgrades[part];
-                  const cost = lvl * 350;
+                  const cost = lvl * 300;
                   const maxed = lvl >= 3;
                   return (
                     <div key={part} className="flex items-center justify-between bg-zinc-900 px-3.5 py-2 rounded-xl border border-zinc-800">
@@ -232,3 +232,4 @@ export function GarageModal({
     </div>
   );
 }
+

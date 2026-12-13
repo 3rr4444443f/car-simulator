@@ -136,10 +136,10 @@ export function stepVehiclePhysics(
   const clampedDt = Math.min(dt, 0.05);
   const spec = CAR_CATALOG.find((c) => c.id === state.selectedCarId) ?? CAR_CATALOG[0];
 
-  const maxSpeed = spec.maxSpeed + (state.upgrades.engine - 1) * 5.5;
-  const accel = spec.accel + (state.upgrades.engine - 1) * 3.5;
-  const turnSpeed = spec.turnSpeed + (state.upgrades.tires - 1) * 0.22;
-  const nitroBoost = 1.48 + (state.upgrades.turbo - 1) * 0.16;
+  const maxSpeed = spec.maxSpeed + (state.upgrades.engine - 1) * 6.2;
+  const accel = spec.accel + (state.upgrades.engine - 1) * 4.0;
+  const turnSpeed = spec.turnSpeed + (state.upgrades.tires - 1) * 0.25;
+  const nitroBoost = 1.48 + (state.upgrades.turbo - 1) * 0.18;
 
   let {
     speed,
@@ -159,7 +159,7 @@ export function stepVehiclePhysics(
   } = state;
   let [x, y, z] = state.position;
   let isAirborne = state.isAirborne;
-  let impactIntensity = Math.max(0, state.impactIntensity - clampedDt * 2.8);
+  let impactIntensity = Math.max(0, state.impactIntensity - clampedDt * 3.2);
 
   if (fuel <= 0) engineOn = false;
 
@@ -272,7 +272,7 @@ export function stepVehiclePhysics(
       else nz = maxZ;
 
       if (Math.abs(speed) > 8) {
-        impactIntensity = Math.min(1, Math.abs(speed) / 45);
+        impactIntensity = Math.min(1, Math.abs(speed) / 40);
         crashed = true;
       }
       speed *= -0.35;
@@ -296,7 +296,7 @@ export function stepVehiclePhysics(
     const dist = Math.hypot(nx - t.x, nz - t.z);
     if (dist < 2.6 && ny < 1.5) {
       if (Math.abs(speed) > 6) {
-        impactIntensity = Math.min(1, Math.max(impactIntensity, Math.abs(speed) / 40));
+        impactIntensity = Math.min(1, Math.max(impactIntensity, Math.abs(speed) / 36));
         crashed = true;
       }
       speed *= -0.4;
@@ -420,6 +420,7 @@ export function stepVehiclePhysics(
     heatTimer,
   };
 }
+
 
 
 
