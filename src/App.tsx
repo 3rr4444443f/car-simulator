@@ -455,7 +455,7 @@ function SimulationLoop({
   return (
     <>
       <color attach="background" args={[sky.bg]} />
-      <fog attach="fog" args={[weather === 'Rain' ? '#334155' : weather === 'Haze' ? '#94a3b8' : sky.bg, weather === 'Rain' ? sky.fogNear * 0.75 : sky.fogNear, weather === 'Rain' ? sky.fogFar * 0.72 : sky.fogFar]} />
+      <fog attach="fog" args={[weather === 'Rain' || weather === 'Thunderstorms' ? '#334155' : weather === 'Fog' ? '#94a3b8' : sky.bg, weather === 'Rain' || weather === 'Thunderstorms' || weather === 'Fog' ? sky.fogNear * 0.72 : sky.fogNear, weather === 'Rain' || weather === 'Thunderstorms' || weather === 'Fog' ? sky.fogFar * 0.68 : sky.fogFar]} />
       <hemisphereLight args={[sky.sunColor, '#18181b', sky.ambient * 0.85]} />
       <ambientLight intensity={sky.ambient * 0.45} />
       <directionalLight position={[42, 64, 24]} intensity={sky.sun} color={sky.sunColor} castShadow shadow-mapSize={[2048, 2048]} shadow-camera-left={-95} shadow-camera-right={95} shadow-camera-top={95} shadow-camera-bottom={-95} shadow-camera-near={5} shadow-camera-far={220} shadow-bias={-0.0004} />
@@ -1115,6 +1115,7 @@ export default function App() {
     </div>
   );
 }
+
 
 
 

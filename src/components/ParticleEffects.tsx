@@ -102,7 +102,7 @@ export function ParticleEffects({ car, weather = 'Clear' }: Props) {
     }
 
     // Spawn rain streaks around the player when weather is Rain
-    if (weather === 'Rain' && rainTimer.current > 0.02) {
+    if ((weather === 'Rain' || weather === 'Thunderstorms') && rainTimer.current > 0.02) {
       rainTimer.current = 0;
       for (let i = 0; i < 3; i++) {
         particlesRef.current.push({
@@ -201,3 +201,4 @@ export function ParticleEffects({ car, weather = 'Clear' }: Props) {
     </group>
   );
 }
+
