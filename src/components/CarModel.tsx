@@ -215,7 +215,6 @@ export function CarModel({ car }: Props) {
                 roughness={0.18}
                 clearcoat={0.9}
               />
-            </meshPhysicalMaterial>
           ))}
 
         {/* Muscle Supercharger Plasma Intake */}
@@ -417,4 +416,5 @@ export function CarModel({ car }: Props) {
     </group>
   );
 }
+
 
