@@ -2,6 +2,7 @@
 import * as THREE from 'three';
 import type { BuildingBox, CashCrate, MissionCheckpoint, RaceState } from '../types/game';
 import { CITY_RAMPS, RACE_TRACKS, type RaceTrackDef } from '../systems/vehiclePhysics';
+import nairobiMapData from '../data/nairobiMap.json';
 
 interface Props {
   buildings: BuildingBox[];
@@ -10,6 +11,45 @@ interface Props {
   crates: CashCrate[];
   race: RaceState;
   activeTrack?: RaceTrackDef;
+}
+
+interface RoadSeg {
+  key: string;
+  name: string;
+  elevated: boolean;
+  cx: number;
+  cz: number;
+  cy: number;
+  length: number;
+  width: number;
+  yaw: number;
+}
+
+function buildRoadSegments(): RoadSeg[] {
+  const segs: RoadSeg[] = [];
+  for (const road of nairobiMapData.roads) {
+    const pts = road.points as number[][];
+    for (let i = 0; i < pts.length - 1; i++) {
+      const [x1, z1] = pts[i];
+      const [x2, z2] = pts[i + 1];
+      const dx = x2 - x1;
+      const dz = z2 - z1;
+      const len = Math.hypot(dx, dz);
+      if (len < 1) continue;
+      segs.push({
+        key: `${road.id}-${i}`,
+        name: road.name,
+        elevated: Boolean(road.elevated),
+        cx: (x1 + x2) / 2,
+        cz: (z1 + z2) / 2,
+        cy: road.elevated ? 9.5 : 0.03,
+        length: len,
+        width: road.width,
+        yaw: Math.atan2(dx, dz),
+      });
+    }
+  }
+  return segs;
 }
 
 function createAsphaltTextures() {
@@ -83,425 +123,237 @@ function createCorridorBannerTexture(title: string, subtitle: string, accentHex:
   tex.needsUpdate = true;
   return tex;
 }
-function createFacadeTexture() {
-  const canvas = document.createElement('canvas');
-  canvas.width = 256;
-  canvas.height = 512;
-  const ctx = canvas.getContext('2d');
 
-  if (ctx) {
-    ctx.fillStyle = '#18181b';
-    ctx.fillRect(0, 0, 256, 512);
-
-    const cols = 8;
-    const rows = 20;
-    const padX = 10;
-    const padY = 8;
-    const cellW = (256 - padX * (cols + 1)) / cols;
-    const cellH = (512 - padY * (rows + 1)) / rows;
-
-    for (let r = 0; r < rows; r++) {
-      for (let c = 0; c < cols; c++) {
-        const x = padX + c * (cellW + padX);
-        const y = padY + r * (cellH + padY);
-        const lit = Math.random() > 0.62;
-        ctx.fillStyle = lit ? '#fde68a' : '#27272a';
-        ctx.globalAlpha = lit ? 0.42 : 0.78;
-        ctx.fillRect(x, y, cellW, cellH);
-      }
-    }
-    ctx.globalAlpha = 1;
-  }
-
-  const tex = new THREE.CanvasTexture(canvas);
-  tex.wrapS = THREE.RepeatWrapping;
-  tex.wrapT = THREE.RepeatWrapping;
-  tex.repeat.set(1, 2);
-  return tex;
-}
-export function CityWorld({ buildings, checkpoint, isNight, crates, race, activeTrack = RACE_TRACKS[0] }: Props) {
-  const lampPositions = useMemo(() => {
-    const coords: [number, number][] = [];
-    for (let d = -112; d <= 112; d += 28) {
-      if (d === 0) continue;
-      coords.push([8.5, d]);
-      coords.push([-8.5, d]);
-      coords.push([d, 8.5]);
-      coords.push([d, -8.5]);
-    }
-    return coords;
-  }, []);
-
-  const dashes = useMemo(() => {
-    const list: { pos: [number, number, number]; rot: [number, number, number] }[] = [];
-    for (let d = -150; d <= 150; d += 12) {
-      if (Math.abs(d) < 11) continue;
-      list.push({ pos: [0, 0.03, d], rot: [-Math.PI / 2, 0, 0] });
-      list.push({ pos: [d, 0.03, 0], rot: [-Math.PI / 2, 0, Math.PI / 2] });
-    }
-    return list;
-  }, []);
-
-  const { map: asphaltMap, bumpMap: asphaltBump } = useMemo(() => createAsphaltTextures(), []);
-  const facadeTex = useMemo(() => createFacadeTexture(), []);
-  const westlandsSignTex = useMemo(() => createCorridorBannerTexture('WAIYAKI WAY', 'WESTLANDS • TUNING', '#22c55e'), []);
-  const mombasaSignTex = useMemo(() => createCorridorBannerTexture('MOMBASA RD', 'INDUSTRIAL • REFUEL', '#ef4444'), []);
-  const uhuruSignTex = useMemo(() => createCorridorBannerTexture('UHURU HWY', 'NAIROBI CBD • SPEEDWAY', '#eab308'), []);
+export function CityWorld({ buildings, checkpoint, isNight, crates, race, activeTrack }: Props) {
+  const roadSegments = useMemo(() => buildRoadSegments(), []);
+  const { map, bumpMap } = useMemo(() => createAsphaltTextures(), []);
+  const waiyakiBanner = useMemo(
+    () => createCorridorBannerTexture('WAIYAKI WAY', 'WESTLANDS CORRIDOR', '#22d3ee'),
+    []
+  );
+  const mombasaBanner = useMemo(
+    () => createCorridorBannerTexture('MOMBASA RD', 'EXPRESSWAY SOUTH', '#f59e0b'),
+    []
+  );
+  const uhuruBanner = useMemo(
+    () => createCorridorBannerTexture('UHURU HWY', 'CBD CENTRAL ARTERY', '#a855f7'),
+    []
+  );
 
   useEffect(() => {
     return () => {
-      asphaltMap.dispose();
-      asphaltBump.dispose();
-      facadeTex.dispose();
-      westlandsSignTex.dispose();
-      mombasaSignTex.dispose();
-      uhuruSignTex.dispose();
+      map.dispose();
+      bumpMap.dispose();
+      waiyakiBanner.dispose();
+      mombasaBanner.dispose();
+      uhuruBanner.dispose();
     };
-  }, [asphaltMap, asphaltBump, facadeTex]);
+  }, [map, bumpMap, waiyakiBanner, mombasaBanner, uhuruBanner]);
 
-  const activeRaceGate = race.active ? activeTrack.gates[race.gateIndex] : null;
-  const nextRaceGate = race.active ? activeTrack.gates[race.gateIndex + 1] : null;
-  const trackSegments = useMemo(() => {
-    const pts: [number, number][] = [
-      [activeTrack.start.x, activeTrack.start.z],
-      ...activeTrack.gates,
-    ];
-    const segs: { x: number; z: number; len: number; rotY: number; idx: number }[] = [];
-    for (let i = 0; i < pts.length - 1; i++) {
-      const [x1, z1] = pts[i];
-      const [x2, z2] = pts[i + 1];
-      const dx = x2 - x1;
-      const dz = z2 - z1;
-      const len = Math.hypot(dx, dz);
-      if (len < 0.5) continue;
-      segs.push({
-        x: (x1 + x2) / 2,
-        z: (z1 + z2) / 2,
-        len,
-        rotY: Math.atan2(dx, dz),
-        idx: i,
-      });
-    }
-    return segs;
+  const gateCoords: [number, number][] = useMemo(() => {
+    const t = activeTrack ?? RACE_TRACKS[0];
+    return t.gates;
   }, [activeTrack]);
 
   return (
     <group>
-      <mesh rotation={[-Math.PI / 2, 0, 0]} receiveShadow>
-        <planeGeometry args={[400, 400]} />
-        <meshStandardMaterial color="#18181b" roughness={0.85} />
+      {/* Ground Plane */}
+      <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, -0.02, 0]} receiveShadow>
+        <planeGeometry args={[420, 420]} />
+        <meshStandardMaterial
+          map={map}
+          bumpMap={bumpMap}
+          bumpScale={0.08}
+          color={isNight ? '#161b26' : '#334155'}
+          roughness={isNight ? 0.52 : 0.78}
+          metalness={isNight ? 0.28 : 0.1}
+        />
       </mesh>
 
-      <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, 0.02, 0]} receiveShadow>
-        <planeGeometry args={[14, 360]} />
-        <meshStandardMaterial map={asphaltMap} bumpMap={asphaltBump} bumpScale={0.04} roughness={0.78} metalness={0.08} />
-      </mesh>
-      <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, 0.02, 0]} receiveShadow>
-        <planeGeometry args={[360, 14]} />
-        <meshStandardMaterial map={asphaltMap} bumpMap={asphaltBump} bumpScale={0.04} roughness={0.78} metalness={0.08} />
-      </mesh>
-
-      {/* Road Center Dashes */}
-      {dashes.map((item, idx) => (
-        <mesh key={idx} position={item.pos} rotation={item.rot}>
-          <planeGeometry args={[0.25, 5]} />
-          <meshBasicMaterial color="#eab308" />
-        </mesh>
-      ))}
-
-      {/* Intersection Crosswalks */}
-      {[-9.5, 9.5].map((offset, i) => (
-        <group key={i}>
-          <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, 0.03, offset]}>
-            <planeGeometry args={[12, 1.4]} />
-            <meshBasicMaterial color="#e2e8f0" />
-          </mesh>
-          <mesh rotation={[-Math.PI / 2, 0, 0]} position={[offset, 0.03, 0]}>
-            <planeGeometry args={[1.4, 12]} />
-            <meshBasicMaterial color="#e2e8f0" />
-          </mesh>
-        </group>
-      ))}
-
-      {/* Streetlamp Poles */}
-      {lampPositions.map(([lx, lz], idx) => (
-        <group key={`lamp-${idx}`} position={[lx, 0, lz]}>
-          <mesh position={[0, 2.6, 0]} castShadow>
-            <cylinderGeometry args={[0.07, 0.1, 5.2, 8]} />
-            <meshStandardMaterial color="#27272a" metalness={0.8} roughness={0.3} />
-          </mesh>
-          <mesh position={[0, 5.25, 0]}>
-            <sphereGeometry args={[0.24, 10, 10]} />
+      {/* Real Nairobi CBD Street Ribbons & Elevated Expressway Viaduct */}
+      {roadSegments.map((seg) => (
+        <group key={seg.key} position={[seg.cx, seg.cy, seg.cz]} rotation={[0, seg.yaw, 0]}>
+          <mesh rotation={[-Math.PI / 2, 0, 0]} receiveShadow>
+            <planeGeometry args={[seg.width, seg.length]} />
             <meshStandardMaterial
-              color={isNight ? '#fef08a' : '#e4e4e7'}
-              emissive={isNight ? '#f59e0b' : '#000000'}
-              emissiveIntensity={isNight ? 3.5 : 0}
+              map={map}
+              bumpMap={bumpMap}
+              bumpScale={0.05}
+              color={seg.elevated ? '#1e293b' : '#27272a'}
+              roughness={isNight ? 0.44 : 0.72}
+              metalness={seg.elevated ? 0.35 : 0.15}
             />
           </mesh>
+
+          {/* Centerline cyber guide strip */}
+          <mesh position={[0, 0.02, 0]} rotation={[-Math.PI / 2, 0, 0]}>
+            <planeGeometry args={[0.24, seg.length * 0.96]} />
+            <meshStandardMaterial
+              color={seg.elevated ? '#38bdf8' : '#facc15'}
+              emissive={seg.elevated ? '#0ea5e9' : '#eab308'}
+              emissiveIntensity={isNight ? 2.4 : 1.1}
+            />
+          </mesh>
+
+          {/* Viaduct support pillars under elevated Nairobi Expressway */}
+          {seg.elevated && (
+            <group position={[0, -seg.cy / 2, 0]}>
+              <mesh position={[-seg.width * 0.36, 0, 0]}>
+                <boxGeometry args={[0.9, seg.cy, 0.9]} />
+                <meshStandardMaterial color="#334155" metalness={0.5} roughness={0.5} />
+              </mesh>
+              <mesh position={[seg.width * 0.36, 0, 0]}>
+                <boxGeometry args={[0.9, seg.cy, 0.9]} />
+                <meshStandardMaterial color="#334155" metalness={0.5} roughness={0.5} />
+              </mesh>
+            </group>
+          )}
         </group>
       ))}
 
-      {/* City Skyline & Night Neon Window Bands */}
-      {buildings.map((b, idx) => (
-        <group key={`bldg-${idx}`} position={[b.x, 0, b.z]}>
+      {/* Nairobi CBD Skyscrapers & Blocks */}
+      {buildings.map((b, i) => (
+        <group key={i} position={[b.x, 0, b.z]}>
           <mesh position={[0, b.h / 2, 0]} castShadow receiveShadow>
             <boxGeometry args={[b.halfW * 2, b.h, b.halfD * 2]} />
-            <meshStandardMaterial color={b.color || '#27272a'} map={facadeTex} emissiveMap={facadeTex} emissive={isNight ? '#fbbf24' : '#000000'} emissiveIntensity={isNight ? 0.55 : 0} roughness={0.58} metalness={0.28} />
+            <meshStandardMaterial
+              color={b.color}
+              roughness={0.45}
+              metalness={0.45}
+              emissive={isNight ? b.color : '#000000'}
+              emissiveIntensity={isNight ? 0.18 : 0}
+            />
           </mesh>
-          {isNight && b.h > 10 && (
-            <mesh position={[0, Math.min(b.h - 1.2, 12), 0]}>
-              <boxGeometry args={[b.halfW * 2 + 0.12, 0.35, b.halfD * 2 + 0.12]} />
-              <meshStandardMaterial
-                color={idx % 2 === 0 ? '#22d3ee' : '#e879f9'}
-                emissive={idx % 2 === 0 ? '#06b6d4' : '#d946ef'}
-                emissiveIntensity={2.2}
-              />
+          {isNight && (
+            <mesh position={[0, b.h + 0.25, 0]}>
+              <boxGeometry args={[b.halfW * 1.6, 0.14, b.halfD * 1.6]} />
+              <meshStandardMaterial color="#38bdf8" emissive="#0ea5e9" emissiveIntensity={2.6} />
             </mesh>
           )}
         </group>
       ))}
+
+      {/* Iconic Nairobi Landmarks: KICC, Times Tower & GTC Spire */}
+      {nairobiMapData.landmarks.map((lm) => (
+        <group key={lm.id} position={[lm.x, 0, lm.z]}>
+          <mesh position={[0, lm.height / 2, 0]} castShadow receiveShadow>
+            <cylinderGeometry args={[lm.radius * 0.72, lm.radius, lm.height, 24]} />
+            <meshPhysicalMaterial
+              color="#0f172a"
+              metalness={0.82}
+              roughness={0.18}
+              clearcoat={0.8}
+            />
+          </mesh>
+          {/* Neon Crown Beacon */}
+          <mesh position={[0, lm.height + 0.8, 0]}>
+            <cylinderGeometry args={[lm.radius * 0.82, lm.radius * 0.82, 0.65, 24]} />
+            <meshStandardMaterial
+              color={lm.accent}
+              emissive={lm.accent}
+              emissiveIntensity={3.5}
+            />
+          </mesh>
+          {/* Spire Mast */}
+          <mesh position={[0, lm.height + 5.5, 0]}>
+            <cylinderGeometry args={[0.14, 0.32, 9.5, 12]} />
+            <meshStandardMaterial color="#e2e8f0" emissive={lm.accent} emissiveIntensity={2.2} />
+          </mesh>
+        </group>
+      ))}
+
+      {/* Nairobi Corridor Gantries & Tuning Ring */}
+      <group position={[0, 0, -34]}>
+        <mesh position={[-8.2, 4.2, 0]}>
+          <boxGeometry args={[0.35, 8.4, 0.35]} />
+          <meshStandardMaterial color="#1e293b" metalness={0.8} roughness={0.3} />
+        </mesh>
+        <mesh position={[8.2, 4.2, 0]}>
+          <boxGeometry args={[0.35, 8.4, 0.35]} />
+          <meshStandardMaterial color="#1e293b" metalness={0.8} roughness={0.3} />
+        </mesh>
+        <mesh position={[0, 7.6, 0]}>
+          <boxGeometry args={[16.8, 1.4, 0.25]} />
+          <meshStandardMaterial map={uhuruBanner} emissiveMap={uhuruBanner} emissive="#ffffff" emissiveIntensity={isNight ? 1.5 : 0.7} />
+        </mesh>
+      </group>
+
+      <group position={[-26, 0.04, -22]}>
+        <mesh rotation={[-Math.PI / 2, 0, 0]}>
+          <ringGeometry args={[3.4, 4.3, 32]} />
+          <meshStandardMaterial color="#22d3ee" emissive="#22d3ee" emissiveIntensity={2.6} side={THREE.DoubleSide} />
+        </mesh>
+        <mesh position={[0, 3.6, 0]}>
+          <boxGeometry args={[7.2, 1.3, 0.16]} />
+          <meshStandardMaterial map={waiyakiBanner} emissiveMap={waiyakiBanner} emissive="#ffffff" emissiveIntensity={isNight ? 1.4 : 0.7} />
+        </mesh>
+      </group>
+
+      <group position={[26, 0.04, 26]}>
+        <mesh rotation={[-Math.PI / 2, 0, 0]}>
+          <ringGeometry args={[3.4, 4.3, 32]} />
+          <meshStandardMaterial color="#f59e0b" emissive="#f59e0b" emissiveIntensity={2.6} side={THREE.DoubleSide} />
+        </mesh>
+        <mesh position={[0, 3.6, 0]}>
+          <boxGeometry args={[7.2, 1.3, 0.16]} />
+          <meshStandardMaterial map={mombasaBanner} emissiveMap={mombasaBanner} emissive="#ffffff" emissiveIntensity={isNight ? 1.4 : 0.7} />
+        </mesh>
+      </group>
+
       {/* Stunt Ramps */}
-      {CITY_RAMPS.map((r, idx) => (
-        <group key={idx} position={[r.x, 0.65, r.z]} rotation={[0.22, r.rotation, 0]}>
-          <mesh castShadow receiveShadow>
-            <boxGeometry args={[r.width, 0.4, r.length]} />
-            <meshStandardMaterial color="#f97316" metalness={0.4} roughness={0.4} />
-          </mesh>
-        </group>
-      ))}
-
-      {/* Smashable Gold Cash Crates */}
-      {crates.map((crate) =>
-        crate.respawnTimer > 0 ? null : (
-          <mesh key={crate.id} position={[crate.x, 0.65, crate.z]} castShadow>
-            <boxGeometry args={[1.3, 1.3, 1.3]} />
-            <meshStandardMaterial
-              color="#fbbf24"
-              emissive="#f59e0b"
-              emissiveIntensity={1.6}
-              metalness={0.5}
-              roughness={0.25}
-            />
-          </mesh>
-        )
-      )}
-
-      {/* Avenue Streetlights */}
-      {lampPositions.map(([lx, lz], i) => (
-        <group key={i} position={[lx, 0, lz]}>
-          <mesh position={[0, 3.2, 0]}>
-            <cylinderGeometry args={[0.1, 0.14, 6.4]} />
-            <meshStandardMaterial color="#3f3f46" />
-          </mesh>
-          <mesh position={[0, 6.45, 0]}>
-            <boxGeometry args={[0.6, 0.18, 0.35]} />
-            <meshStandardMaterial
-              color="#fef9c3"
-              emissive="#fef08a"
-              emissiveIntensity={isNight ? 3.5 : 0.2}
-            />
-          </mesh>
-        </group>
-      ))}
-
-            {/* Nairobi Corridor Gantries & Matatu-Inspired Street Accents */}
-      <group position={[0, 0, -14]}>
-        <mesh position={[-7.2, 3.2, 0]} castShadow>
-          <boxGeometry args={[0.35, 6.4, 0.35]} />
-          <meshStandardMaterial color="#18181b" metalness={0.7} roughness={0.3} />
-        </mesh>
-        <mesh position={[7.2, 3.2, 0]} castShadow>
-          <boxGeometry args={[0.35, 6.4, 0.35]} />
-          <meshStandardMaterial color="#18181b" metalness={0.7} roughness={0.3} />
-        </mesh>
-        <mesh position={[0, 6.3, 0]}>
-          <boxGeometry args={[14.8, 1.5, 0.45]} />
-          <meshStandardMaterial map={uhuruSignTex} emissiveMap={uhuruSignTex} emissive="#ffffff" emissiveIntensity={isNight ? 0.85 : 0.25} roughness={0.4} />
-        </mesh>
-        <mesh position={[0, 5.45, 0.24]}>
-          <boxGeometry args={[14.4, 0.14, 0.04]} />
-          <meshStandardMaterial color="#16a34a" emissive="#16a34a" emissiveIntensity={1.4} />
-        </mesh>
-        <mesh position={[0, 5.3, 0.24]}>
-          <boxGeometry args={[14.4, 0.14, 0.04]} />
-          <meshStandardMaterial color="#dc2626" emissive="#dc2626" emissiveIntensity={1.4} />
-        </mesh>
-      </group>
-
-      <group position={[-28, 0, -22]}>
-        <mesh position={[0, 4.4, 0]}>
-          <boxGeometry args={[7.2, 1.2, 0.3]} />
-          <meshStandardMaterial map={westlandsSignTex} emissiveMap={westlandsSignTex} emissive="#ffffff" emissiveIntensity={isNight ? 0.85 : 0.25} roughness={0.4} />
-        </mesh>
-      </group>
-
-      <group position={[28, 0, -22]}>
-        <mesh position={[0, 4.4, 0]}>
-          <boxGeometry args={[7.2, 1.2, 0.3]} />
-          <meshStandardMaterial map={mombasaSignTex} emissiveMap={mombasaSignTex} emissive="#ffffff" emissiveIntensity={isNight ? 0.85 : 0.25} roughness={0.4} />
-        </mesh>
-      </group>
-      {/* Speed Trap Ring at (0,0) */}
-      <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, 0.03, 0]}>
-        <ringGeometry args={[7.2, 7.6, 32]} />
-        <meshStandardMaterial color="#f43f5e" emissive="#f43f5e" emissiveIntensity={1.5} />
-      </mesh>
-
-            {/* 3D Circuit Preview Ribbon */}
-      {trackSegments.map((seg) => {
-        const isCurrentLeg = race.active && seg.idx === race.gateIndex;
-        const isUpcomingLeg = race.active && seg.idx > race.gateIndex;
-        if (race.active && !isCurrentLeg && !isUpcomingLeg) return null;
-        return (
-          <mesh
-            key={`${activeTrack.id}-seg-${seg.idx}`}
-            position={[seg.x, 0.045, seg.z]}
-            rotation={[-Math.PI / 2, 0, -seg.rotY]}
-          >
-            <planeGeometry args={[isCurrentLeg ? 1.1 : 0.65, seg.len]} />
-            <meshStandardMaterial
-              color={isCurrentLeg ? '#22d3ee' : '#d946ef'}
-              emissive={isCurrentLeg ? '#06b6d4' : '#c026d3'}
-              emissiveIntensity={isCurrentLeg ? 2.4 : 1.3}
-              transparent
-              opacity={isCurrentLeg ? 0.55 : 0.28}
-            />
-          </mesh>
-        );
-      })}
-
-      {/* Next-Ahead Gate Preview Ring */}
-      {nextRaceGate && (
-        <mesh rotation={[-Math.PI / 2, 0, 0]} position={[nextRaceGate[0], 0.04, nextRaceGate[1]]}>
-          <ringGeometry args={[3.4, 4.1, 24]} />
-          <meshStandardMaterial color="#a855f7" emissive="#9333ea" emissiveIntensity={1.8} transparent opacity={0.65} />
-        </mesh>
-      )}
-      {/* 1v1 Street Race Start Trigger */}
-      {!race.active && (
-        <group position={[activeTrack.start.x, 0, activeTrack.start.z]}>
-          <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, 0.04, 0]}>
-            <ringGeometry args={[3.8, 4.7, 32]} />
-            <meshStandardMaterial color="#d946ef" emissive="#d946ef" emissiveIntensity={2.8} />
-          </mesh>
-          <mesh position={[0, 6, 0]}>
-            <cylinderGeometry args={[0.25, 2.2, 12, 16, 1, true]} />
-            <meshStandardMaterial color="#e879f9" transparent opacity={0.2} />
-          </mesh>
-        </group>
-      )}
-
-      {/* Active 1v1 Race Checkpoint Gate */}
-      {activeRaceGate && (
-        <group position={[activeRaceGate[0], 0, activeRaceGate[1]]}>
-          <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, 0.05, 0]}>
-            <ringGeometry args={[4.2, 5.2, 32]} />
-            <meshStandardMaterial color="#22d3ee" emissive="#06b6d4" emissiveIntensity={3.2} />
-          </mesh>
-          <mesh position={[0, 9, 0]}>
-            <cylinderGeometry args={[0.35, 3.0, 18, 16, 1, true]} />
-            <meshStandardMaterial color="#22d3ee" transparent opacity={0.24} />
-          </mesh>
-        </group>
-      )}
-
-      {/* Active Cash Checkpoint */}
-      <group position={[checkpoint.x, 0, checkpoint.z]}>
-        <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, 0.04, 0]}>
-          <ringGeometry args={[3.5, 4.4, 32]} />
-          <meshStandardMaterial color="#facc15" emissive="#facc15" emissiveIntensity={2.5} />
-        </mesh>
-        <mesh position={[0, 8, 0]}>
-          <cylinderGeometry args={[0.3, 2.5, 16, 16, 1, true]} />
-          <meshStandardMaterial color="#fef08a" transparent opacity={0.18} />
-        </mesh>
-      </group>
-
-            {/* Nairobi Corridor Markers (Waiyaki Way / Westlands & Mombasa Rd / Industrial) */}
-      <group position={[-28, 0.03, -28]}>
-        <mesh rotation={[-Math.PI / 2, 0, 0]}>
-          <ringGeometry args={[5.8, 6.3, 32]} />
-          <meshStandardMaterial color="#16a34a" emissive="#16a34a" emissiveIntensity={1.6} />
-        </mesh>
-      </group>
-      <group position={[28, 0.03, -28]}>
-        <mesh rotation={[-Math.PI / 2, 0, 0]}>
-          <ringGeometry args={[5.8, 6.3, 32]} />
-          <meshStandardMaterial color="#dc2626" emissive="#dc2626" emissiveIntensity={1.6} />
-        </mesh>
-      </group>
-      {/* Nairobi Refuel Stop - Mombasa Rd Corridor at (28, 0, -28) */}
-      <group position={[28, 0, -28]}>
-        <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, 0.03, 0]}>
-          <ringGeometry args={[4.5, 5.2, 32]} />
-          <meshStandardMaterial color="#10b981" emissive="#10b981" emissiveIntensity={2} />
-        </mesh>
-        <mesh position={[0, 4.5, 0]} castShadow>
-          <boxGeometry args={[10, 0.6, 8]} />
-          <meshStandardMaterial color="#059669" />
-        </mesh>
-      </group>
-
-      {/* Nairobi Tuning Garage - Waiyaki Way Corridor at (-28, 0, -28) */}
-      <group position={[-28, 0, -28]}>
-        <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, 0.03, 0]}>
-          <ringGeometry args={[4.5, 5.2, 32]} />
-          <meshStandardMaterial color="#3b82f6" emissive="#3b82f6" emissiveIntensity={2.2} />
-        </mesh>
-        <mesh position={[0, 4.8, 0]} castShadow>
-          <boxGeometry args={[11, 0.6, 9]} />
-          <meshStandardMaterial color="#1d4ed8" />
-        </mesh>
-      </group>
-
-      {buildings.map((b, i) => (
-        <mesh key={i} position={[b.x, b.h / 2, b.z]} castShadow receiveShadow>
-          <boxGeometry args={[b.halfW * 2, b.h, b.halfD * 2]} />
-          <meshStandardMaterial color={b.color} roughness={0.6} />
+      {CITY_RAMPS.map((r, i) => (
+        <mesh
+          key={i}
+          position={[r.x, (r.height ?? 3.2) / 2, r.z]}
+          rotation={[0, r.rotation, 0]}
+          castShadow
+          receiveShadow
+        >
+          <boxGeometry args={[r.width, r.height ?? 3.2, r.length]} />
+          <meshStandardMaterial color="#ea580c" roughness={0.45} metalness={0.35} />
         </mesh>
       ))}
-      {/* Active Race Gate Beacon & Mission Checkpoint */}
-      {activeRaceGate && (
-        <group position={[activeRaceGate[0], 0.08, activeRaceGate[1]]}>
-          <mesh rotation={[-Math.PI / 2, 0, 0]}>
-            <ringGeometry args={[3.4, 4.1, 32]} />
-            <meshStandardMaterial color="#22d3ee" emissive="#06b6d4" emissiveIntensity={3.5} />
-          </mesh>
-          <mesh position={[0, 2.2, 0]}>
-            <cylinderGeometry args={[0.14, 0.14, 4.4, 12]} />
-            <meshStandardMaterial color="#67e8f9" emissive="#22d3ee" emissiveIntensity={3} transparent opacity={0.45} />
-          </mesh>
-        </group>
-      )}
 
-      {nextRaceGate && (
-        <mesh position={[nextRaceGate[0], 0.06, nextRaceGate[1]]} rotation={[-Math.PI / 2, 0, 0]}>
-          <ringGeometry args={[2.6, 3.0, 24]} />
-          <meshStandardMaterial color="#e879f9" emissive="#d946ef" emissiveIntensity={2.2} />
-        </mesh>
-      )}
-
-      <group position={[checkpoint.x, 0.07, checkpoint.z]}>
+      {/* Active Mission Checkpoint Beacon */}
+      <group position={[checkpoint.x, 0.06, checkpoint.z]}>
         <mesh rotation={[-Math.PI / 2, 0, 0]}>
-          <ringGeometry args={[3.2, 3.8, 32]} />
-          <meshStandardMaterial color="#34d399" emissive="#10b981" emissiveIntensity={3} />
+          <ringGeometry args={[2.8, 3.7, 32]} />
+          <meshStandardMaterial color="#10b981" emissive="#10b981" emissiveIntensity={3.2} side={THREE.DoubleSide} />
         </mesh>
-        <mesh position={[0, 1.8, 0]}>
-          <cylinderGeometry args={[0.1, 0.1, 3.6, 12]} />
-          <meshStandardMaterial color="#6ee7b7" emissive="#10b981" emissiveIntensity={2.5} transparent opacity={0.38} />
+        <mesh position={[0, 2.2, 0]}>
+          <cylinderGeometry args={[0.25, 0.25, 4.4, 16]} />
+          <meshStandardMaterial color="#10b981" emissive="#34d399" emissiveIntensity={2.8} transparent opacity={0.45} />
         </mesh>
       </group>
 
+      {/* Cash Crates */}
+      {crates
+        .filter((c) => c.respawnTimer <= 0)
+        .map((c) => (
+          <mesh key={c.id} position={[c.x, 0.65, c.z]} castShadow>
+            <boxGeometry args={[1.2, 1.2, 1.2]} />
+            <meshStandardMaterial color="#facc15" emissive="#eab308" emissiveIntensity={2.2} metalness={0.6} roughness={0.25} />
+          </mesh>
+        ))}
+
+      {/* Active Race Gates */}
+      {race.active &&
+        gateCoords.map(([gx, gz], idx) => {
+          const isCurrent = idx === race.gateIndex;
+          return (
+            <group key={idx} position={[gx, 0.08, gz]}>
+              <mesh rotation={[-Math.PI / 2, 0, 0]}>
+                <ringGeometry args={[3.6, 4.6, 32]} />
+                <meshStandardMaterial
+                  color={isCurrent ? '#38bdf8' : '#64748b'}
+                  emissive={isCurrent ? '#38bdf8' : '#1e293b'}
+                  emissiveIntensity={isCurrent ? 3.5 : 0.8}
+                  side={THREE.DoubleSide}
+                />
+              </mesh>
+            </group>
+          );
+        })}
     </group>
   );
 }
-
-
-
-
-
-
-
-
-
-

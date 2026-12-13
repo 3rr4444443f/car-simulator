@@ -1,0 +1,16 @@
+﻿{
+  "origin": { "lat": -1.2884, "lon": 36.8233, "name": "KICC, Nairobi" },
+  "roads": [
+    { "id": "uhuru-hwy", "name": "Uhuru Highway", "kind": "trunk", "width": 16, "elevated": false, "points": [[0, -180], [0, 0], [0, 180]] },
+    { "id": "kenyatta-ave", "name": "Kenyatta Avenue", "kind": "primary", "width": 13, "elevated": false, "points": [[-170, -18], [0, -14], [165, -10]] },
+    { "id": "haile-selassie", "name": "Haile Selassie Ave", "kind": "primary", "width": 14, "elevated": false, "points": [[-165, 24], [0, 24], [160, 24]] },
+    { "id": "moi-ave", "name": "Moi Avenue", "kind": "secondary", "width": 11, "elevated": false, "points": [[-34, -155], [-28, 0], [-22, 155]] },
+    { "id": "kimathi-st", "name": "Kimathi Street", "kind": "secondary", "width": 10, "elevated": false, "points": [[28, -150], [22, 0], [18, 145]] },
+    { "id": "expressway-viaduct", "name": "Nairobi Expressway", "kind": "motorway", "width": 15, "elevated": true, "points": [[-18, -175], [-6, -45], [0, 0], [8, 55], [14, 175]] }
+  ],
+  "landmarks": [
+    { "id": "kicc", "name": "KICC Tower", "x": -52, "z": -52, "radius": 11, "height": 58, "accent": "#22d3ee" },
+    { "id": "times-tower", "name": "Times Tower", "x": 54, "z": 48, "radius": 10, "height": 68, "accent": "#f59e0b" },
+    { "id": "gtc-westlands", "name": "GTC Cyber Spire", "x": -62, "z": 56, "radius": 11, "height": 62, "accent": "#a855f7" }
+  ]
+}
