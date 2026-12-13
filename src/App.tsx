@@ -424,11 +424,11 @@ function SimulationLoop({
       if (Math.abs(next.speed) > 15) {
         const nowSec = performance.now() / 1000;
         for (const t of traffic) {
-  const nearMissCooldownRef = useRef(new Map());
+          const lastHit = nearMissCooldownRef.current.get(t.id) ?? 0;
           if (nowSec - lastHit < 1.4) continue;
           const dist = Math.hypot(next.position[0] - t.x, next.position[2] - t.z);
           if (dist >= 2.35 && dist <= 4.6) {
-  const nearMissCooldownRef = useRef(new Map());
+            nearMissCooldownRef.current.set(t.id, nowSec);
             extraCash += 35;
             updatedCar = {
               ...updatedCar,
