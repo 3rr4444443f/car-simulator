@@ -34,7 +34,7 @@ import type { CashPopup } from './components/HUD';
 import { GarageModal } from './components/GarageModal';
 import { CareerHubModal } from './components/CareerHubModal';
 import { CAREER_RANKS, applyCareerGain } from './systems/careerProgression';
-import { RIVAL_DRIVERS } from './systems/rivalSystem';
+import { RIVAL_DRIVERS, computeRivalTargetSpeed } from './systems/rivalSystem';
 import { loadCareerBundle, saveCareerBundle } from './systems/careerPersistence';
 import {
   MISSION_CATALOG,
@@ -294,7 +294,18 @@ function SimulationLoop({
       const dz = target[1] - race.rivalZ;
       const dist = Math.hypot(dx, dz);
       const targetRot = Math.atan2(-dx, -dz);
-      const rivalSpeed = race.rivalGateIndex > race.gateIndex ? 44 : 52;
+      const currentRival = activeRival ?? RIVAL_DRIVERS[0];
+      const distanceToPlayer = Math.hypot(
+        race.rivalX - carRef.current.x,
+        race.rivalZ - carRef.current.z
+      );
+      const rivalSpeed = computeRivalTargetSpeed(
+        currentRival,
+        50,
+        Math.abs(carRef.current.speed),
+        distanceToPlayer,
+        Boolean(carRef.current.boosting)
+      );
       const nx = race.rivalX - Math.sin(targetRot) * rivalSpeed * clampedDt;
       const nz = race.rivalZ - Math.cos(targetRot) * rivalSpeed * clampedDt;
 
@@ -1089,6 +1100,7 @@ export default function App() {
     </div>
   );
 }
+
 
 
 
