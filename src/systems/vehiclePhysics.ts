@@ -206,7 +206,7 @@ export function stepVehiclePhysics(
   }
 
   if (controls.handbrake && !isAirborne) {
-    speed *= Math.pow(0.92, clampedDt * 60);
+    speed *= Math.pow(isWet ? 0.955 : 0.92, clampedDt * 60);
   }
 
   const maxAllowed = isBoosting ? maxSpeed * 1.26 : maxSpeed;
@@ -377,7 +377,7 @@ export function stepVehiclePhysics(
   const isDrifting = !isAirborne && controls.handbrake && absSpeed > 12 && Math.abs(steeringAngle) > 0.15;
 
   if (isDrifting) {
-    driftScore += Math.round(absSpeed * clampedDt * 22);
+    driftScore += Math.round(absSpeed * clampedDt * (isWet ? 30 : 22));
     comboTimer = COMBO_WINDOW;
   } else if (state.isDrifting && driftScore >= 30) {
     const driftCash = Math.floor(driftScore / 7);
@@ -436,6 +436,7 @@ export function stepVehiclePhysics(
     heatTimer,
   };
 }
+
 
 
 
